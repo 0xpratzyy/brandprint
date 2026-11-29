@@ -4,7 +4,7 @@ description: Work out a brand's video house style from its own launch videos and
 license: MIT
 compatibility: Needs internet access, yt-dlp, ffmpeg, uv and the dissect plugin (or its dissect.py script on disk). No account, API key or login.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Brandprint
