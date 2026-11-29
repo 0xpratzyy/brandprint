@@ -1,0 +1,25 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "brandprint",
+  "description": "Measure a brand's launch videos and write its video house style, so any agent can make a new film in that style.",
+  "owner": {
+    "name": "0xpratzyy",
+    "url": "https://github.com/0xpratzyy"
+  },
+  "plugins": [
+    {
+      "name": "brandprint",
+      "description": "Give it a brand's X handle. It finds the brand's own launch videos, measures them with dissect, and writes the brand's video house style as kit.md and kit.json, so a new film can look, move and sound like the brand.",
+      "version": "1.0.0",
+      "source": "./plugins/brandprint",
+      "category": "productivity",
+      "keywords": [
+        "video",
+        "brand",
+        "house-style",
+        "launch-video",
+        "content-creation"
+      ]
+    }
+  ]
+}

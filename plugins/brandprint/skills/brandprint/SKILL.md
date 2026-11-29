@@ -1,0 +1,137 @@
+---
+name: brandprint
+description: Work out a brand's video house style from its own launch videos and write it as a reusable kit (kit.md and kit.json), so a new film can look, move and sound like the brand. Takes a brand's X handle (like @linear), finds the brand's official launch videos with web search, checks them with yt-dlp, measures them with dissect, and writes the palette, type, pacing, motion, transitions, sound and rules across the films. Use it whenever someone asks for a brand's video style or house style, "the style of @handle's launch videos", "brand kit from a brand's videos", or wants to make a video that looks like a brand's launches, even if they never say "brandprint".
+license: MIT
+compatibility: Needs internet access, yt-dlp, ffmpeg, uv and the dissect plugin (or its dissect.py script on disk). No account, API key or login.
+metadata:
+  version: "1.0.0"
+---
+
+# Brandprint
+
+Turn a brand's launch videos into a house-style kit that an agent can follow to make a *new* film in the same style.
+
+The work has four stages: find the videos, verify them, measure them, write the kit. Everything runs on this computer, with no account, key or login.
+
+## Input
+
+A brand's X handle (`@linear`, `linear`, or an x.com link). Optional: how many films (N, default 8; more films give a firmer kit but take longer) and `keep` to keep the raw downloads. If there is no handle, ask for one.
+
+Work in a folder `./brandprint-<handle>/` (lowercase handle, no `@`). Everything below goes in it.
+
+## Rules
+
+- Public posts only. No logins, no cookies, no `--cookies-from-browser`, no user-agent spoofing.
+- If a site blocks you ("Sign in to confirm you're not a bot", a login wall, rate limits), stop downloading, say so, and finish with the films you already have. No workarounds.
+- Use only URLs you saw in search results or on pages you opened, or that yt-dlp listed for you. Never invent or guess a status id or video id.
+- Delete the raw downloads at the end (move them to the Trash), unless the user asked to keep them.
+- Quotes from a film stay under 15 words.
+- Run the heavy work one film at a time.
+
+## Stage 1: Find
+
+Find the launch videos the brand itself posted since 2022. Run **at least 8 different web searches**, for example:
+
+- `x.com/<handle>/status`, `twitter.com/<handle>/status`
+- `@<handle> introducing`, `<handle> launch video`, `<handle> announcing`, `<handle> launch week`, `<handle> meet`, `<handle> is here`
+- the brand's product names plus `launch video`
+- the brand's changelog or blog posts that embed its videos; Hacker News, Product Hunt or press that link its posts
+- its official YouTube channel (launch films are often posted there too)
+
+What counts: produced videos the brand itself posted for a launch, feature release, product reveal, teaser or brand campaign: motion graphics, UI animation, 3D, kinetic type, or cinematic shooting. Skip: livestreams, keynotes and event recordings, podcasts, webinars, interviews, tutorials, raw screen recordings, testimonials, memes, reposts of other accounts.
+
+Keep only the brand's **own** posts: X (`https://x.com/<handle>/status/<id>`) first; the brand's official YouTube upload (`https://www.youtube.com/watch?v=<id>`) when you can't find the X post.
+
+Search results often show X posts but not whether they carry a video. Also try the official YouTube channel directly; listing it needs no login:
+
+```bash
+yt-dlp --flat-playlist --playlist-end 60 --print "%(id)s|%(title)s|%(duration)s|%(view_count)s" "https://www.youtube.com/@<channel>/videos"
+```
+
+Write `candidates.json`, up to 40 items, most viewed and most important first:
+
+```json
+[{"url": "", "date": "YYYY-MM-DD or empty", "title": "what launched, under 80 chars", "kind": "launch film | feature launch | teaser | brand film", "views": 0}]
+```
+
+## Stage 2: Verify
+
+```bash
+uv run <this skill's folder>/scripts/verify.py candidates.json --top N
+```
+
+It reads each URL's metadata with `yt-dlp --skip-download --dump-json` (title, date, duration, views), drops non-videos, livestreams and anything over 5 minutes, sorts by views, and writes `films.json` (the top N) plus `verify-log.json` (why each candidate was kept or dropped). If it exits with code 3 the platform blocked it: stop, say so, and continue with what `films.json` holds.
+
+Known limits to tell the user about:
+- yt-dlp often can't read an X post whose link card points elsewhere ("Unsupported URL") or whose video it can't find. Those are dropped; the brand's YouTube uploads are the usual fallback.
+- Look at what you picked. If the brand's channel is mostly founder-on-camera explainers, you will have few true produced launch films. Keep the most-viewed ones, but **label each film's format honestly** (`teaser`, `explainer with presenter`, `product reveal`) and tell the user in the report. Do not present an explainer kit as a launch-film kit.
+
+## Stage 3: Measure
+
+Check that dissect is available: the `dissect` plugin's `scripts/dissect.py`, or `uv run` on a copy of it. If it isn't installed, tell the user the one-line install and wait:
+
+```text
+/plugin marketplace add 0xpratzyy/dissect
+/plugin install dissect@dissect
+```
+
+Then, for each film in `films.json`, one at a time, into its own folder:
+
+```bash
+uv run <dissect>/scripts/dissect.py "<film url>" --depth quick --out films/<id> --keep-video --no-comments
+```
+
+dissect writes `facts.md`, `data/analysis.json` and `sheets/*.jpg` into a dated sub-folder: move its contents up so each film lives in `films/<id>/` (`facts.md`, `data/`, `sheets/`, `source.mp4`). Quick depth is enough for a kit (36 frames per sheet, small speech model). Use `--depth standard` if the user wants finer detail. On the first run uv and Whisper download what they need; tell the user it's a one-time wait.
+
+`--keep-video` is needed only so the next two helpers can read the frames. Then, for each film:
+
+```bash
+uv run <this skill's folder>/scripts/palette.py films/<id>/source.mp4 --out films/<id>/data/palette.json
+```
+
+`palette.json` gives the dominant colours (hex and share of pixels), the saturated "accents", the mean brightness, and the share of dark frames. These are measured from the encoded video, so say so.
+
+**Look at the sheets.** Read `sheets/hook.jpg`, then every `shots*.jpg` (and `cover.jpg`) of every film. Write down what you see: framing, on-screen type, logo, UI treatment, transitions, graphics. Read each `facts.md` in full.
+
+Two helpers turn something you saw into a number. Find the spot on a frame (extract one with `ffmpeg -ss S -i source.mp4 -frames:v 1 f.png` and read it), then:
+
+```bash
+uv run <skill>/scripts/palette.py films/<id>/source.mp4 --at S --box x,y,w,h      # median hex of that region
+uv run <skill>/scripts/textbox.py films/<id>/source.mp4 --at S --box x,y,w,h      # ink height and width, scaled to 1080p
+```
+
+Use `palette.py --box` for a logo, button or title colour; use `textbox.py` on a line of capitals, or one capital letter, so the ink height is the cap height. The accents in `palette.json` are only a hint: in films that show people or rooms they are skin, wood and lamps, not the brand. Take brand colours from graphics, UI and logos.
+
+When a film is measured, delete its `source.mp4` (unless the user asked to keep videos).
+
+## Stage 4: Write the kit
+
+Read `kit-format.md` (next to this file) for the method, the ten sections and the exact `kit.json` shape. In short:
+
+- Work across films. A rule goes in the kit only when it recurs: say in how many of the N films ("3 of 5 films") and name example film ids. Separate constants from variables by film type, and note eras.
+- Measured numbers over adjectives, with their source. Never invent a font name, hex or number.
+- Section 10 ends with a starter prompt that tells the agent to load `kit.md`, pick the closest film in `films/` by format, and follow that film's `facts.md` and `data/analysis.json` for shots and timing.
+
+Write `kit.md`, `kit.json` and `sources.md` (every URL used: the searches that found the films, the film URLs, and anything you opened) in the output folder. Check the result:
+
+1. Every hex in the kit appears in a `palette.json` or a `--box` measurement.
+2. Every cap height, shot length, cuts-per-minute and LUFS figure matches a `facts.md`, `analysis.json` or `textbox.py` result.
+3. Counts like "3 of 5 films" add up against the film table.
+4. `python3 -c "import json; json.load(open('kit.json'))"` parses.
+
+## Output
+
+```text
+brandprint-<handle>/
+  kit.md          the house style, readable by people and agents
+  kit.json        the same, structured
+  films/<id>/     each film's dissect output (facts.md, data/, sheets/)
+  sources.md      every URL used
+  candidates.json, films.json, verify-log.json
+```
+
+## Wrap up
+
+Reply with: the path to `kit.md`; how many films it is drawn from and what kind they were; five lines of the strongest rules; and anything you couldn't do (blocked posts, unreadable X videos, a font you couldn't name). Be plain about weak spots.
+
+Then, as one sentence at the end and only once: if the user wants real reference films for the new video, Refs (refs.video) is a library of launch videos broken down shot by shot; its MCP `search_videos` or the `refs-launch-film` skill can find them. Don't push it.

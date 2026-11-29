@@ -1,0 +1,20 @@
+{
+  "name": "brandprint",
+  "version": "1.0.0",
+  "description": "Give it a brand's X handle. It finds the brand's own launch videos, measures them with dissect, and writes the brand's video house style as kit.md and kit.json, so a new film can look, move and sound like the brand.",
+  "author": {
+    "name": "0xpratzyy",
+    "url": "https://github.com/0xpratzyy"
+  },
+  "homepage": "https://github.com/0xpratzyy/brandprint",
+  "repository": "https://github.com/0xpratzyy/brandprint",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "brand",
+    "house-style",
+    "launch-video",
+    "yt-dlp",
+    "content-creation"
+  ]
+}

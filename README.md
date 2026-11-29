@@ -1,0 +1,125 @@
+# brandprint
+
+**Work out a brand's video house style from its own launch videos.**
+
+Give it a brand's X handle. It finds the brand's official launch videos, measures them, and writes the brand's house style as a kit that people and agents can follow to make a *new* film that looks, moves and sounds like the brand.
+
+```text
+brandprint @linear
+```
+
+It runs on your computer, with no account, no API key and no login.
+
+## What it does
+
+1. **Finds** the brand's own launch videos with Claude's web search: at least eight different searches, X posts first, the official YouTube channel when the X post can't be read. It only keeps URLs it actually saw, and never guesses an id.
+2. **Verifies** them with yt-dlp metadata (no download): title, date, duration, views. It drops livestreams, talks and anything over five minutes, and picks the most-viewed N (default 8).
+3. **Measures** each film with [dissect](https://github.com/0xpratzyy/dissect): every cut, pace, loudness, voice, music, frame sheets. Two small helpers add what dissect doesn't: the real colours from the frames (`palette.py`) and the on-screen text height in pixels (`textbox.py`).
+4. **Writes the kit** across the films. A rule goes in only when it recurs, and the kit says in how many films ("3 of 5"). Measured numbers come before adjectives; a font, hex or number it didn't see or measure is never invented.
+
+## Install
+
+### Claude Code (plugin)
+
+```text
+/plugin marketplace add 0xpratzyy/brandprint
+/plugin install brandprint@brandprint
+```
+
+Brandprint measures with dissect, so install that too if you haven't:
+
+```text
+/plugin marketplace add 0xpratzyy/dissect
+/plugin install dissect@dissect
+```
+
+### Any agent that reads `SKILL.md` files (manual)
+
+```bash
+cp -r plugins/brandprint/skills/brandprint ~/.claude/skills/
+```
+
+### Requirements
+
+| Tool | Why | Install |
+|---|---|---|
+| [uv](https://docs.astral.sh/uv/) | Runs the scripts and installs their Python packages | `brew install uv` |
+| yt-dlp | Reads video metadata and downloads for measuring | `brew install yt-dlp` or `uv tool install yt-dlp` |
+| ffmpeg | Frames, audio, loudness | `brew install ffmpeg` |
+| [dissect](https://github.com/0xpratzyy/dissect) plugin | The measuring engine | see above |
+
+## Use
+
+Just talk to Claude:
+
+- `brandprint @raycast`
+- `brandprint @linear, use 12 films`
+- `what's the video house style of @vercel?`
+- `make a launch video that looks like Notion's launches`
+
+Each run writes a folder `./brandprint-<handle>/`:
+
+```text
+kit.md          the house style, readable by people and agents
+kit.json        the same, structured
+films/<id>/     each film's dissect output: facts.md, data/ (analysis, palette), sheets/
+sources.md      every URL used
+candidates.json, films.json, verify-log.json
+```
+
+To make a new film, hand an agent the kit: `make a 30 s film for <new feature> in the style of ./brandprint-raycast/kit.md`. The kit ends with a starter prompt that tells the agent to pick the closest existing film and follow its shot list and timing.
+
+## What you get
+
+A short excerpt from a real run on `@raycast` with five films (a teaser, three presenter-led update explainers and a product reveal, all from its official YouTube channel; the X posts it found couldn't be read by yt-dlp):
+
+```text
+## 5. Pacing and cut rhythm
+| Film | Length | Shots | Mean shot | Cuts/min | First cut |
+| Mi173xGb0ZA teaser | 38.6 s | 7 | 5.51 s | 9.3 | 5.67 s |
+| 73pdeHCGerA product reveal | 84.5 s | 26 | 3.25 s | 17.8 | 4.04 s |
+| uJ70iGerYzE explainer | 160.7 s | 29 | 5.54 s | 10.5 | 2.08 s |
+...
+- Constant: no cut in the first 3 s in 4 of 5 films; the first change of
+  any kind lands at 0.95 to 2.35 s.
+
+## 2. Type
+- Cap height at 1080p (textbox.py): 118 px for "Public Beta" (0:49 in
+  uJ70iGerYzE), 106 px for the capital A of "AI Chat Upgrades".
+- Teaser: monospaced capitals centred on pure black, about 30 px cap height.
+
+## 10. Rules for a new film
+1. Always make the film dark: a near-black base (#030303 to #070809), with
+   at most one red accent in small amounts.
+4. Always hold the first 3 s without a cut; give the hook as a change inside
+   the first shot between 1 and 2.5 s.
+11. Keep the music tonal and low: 8 to 25 dB under the voice, a mix near
+    -14 LUFS, peaks near -1 dBFS. No hits on cuts.
+```
+
+The kit also says what it couldn't measure (here: easing curves, transition lengths in frames, the exact brand red on a flat graphic).
+
+## How long it takes
+
+On a laptop, dissect at quick depth takes about 20 to 40 seconds for a film of one to five minutes (the first run also downloads a speech model). Five films measured in about two minutes; finding and verifying the films, and writing the kit, is most of the rest.
+
+## Rules
+
+- **Public posts only.** No logins, no cookies, no user-agent spoofing.
+- **Blocked means stopped.** If a site asks you to prove you're not a bot, Brandprint stops downloading, says so, and finishes with the films it has. No workarounds.
+- **Your own downloads are temporary.** Raw videos are deleted after the run (kept only if you ask).
+- **Learn a style, don't copy a film.** The kit describes how a brand's films are built. Quotes from films stay under 15 words. Respect each brand's trademarks and the platforms' terms.
+- **Honest about gaps.** If the brand mostly posts presenter explainers and few produced films, the kit says so and labels each film's format.
+
+## Limits
+
+- yt-dlp can't always read an X post, especially one whose link card points elsewhere. Then the brand's YouTube uploads are used.
+- Easing curves and transition lengths aren't measured by dissect; the kit says "not measured" rather than guessing.
+- Fonts are named only when recognisable from the frames.
+- A kit drawn from five films is a sketch; use more films (`use 12 films`) for a firmer one.
+
+If you want real reference films for the new video, [Refs](https://refs.video) is a library of launch videos broken down shot by shot.
+
+## License
+
+MIT

@@ -1,0 +1,8 @@
+dissections/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+brandprint-*/
+candidates.json
+films.json
