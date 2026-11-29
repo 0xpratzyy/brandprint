@@ -2,7 +2,7 @@
 
 **Work out a brand's video house style from its own launch videos.**
 
-Give it a brand's X handle. It finds the brand's official launch videos, measures them, and writes the brand's house style as a kit that people and agents can follow to make a *new* film that looks, moves and sounds like the brand.
+Give it anything that points at the brand: an X handle, a website, any channel (YouTube, TikTok, Instagram, Vimeo, LinkedIn), or just its name. It finds the brand's official launch videos (on its own site and its accounts), measures them, and writes the brand's house style as a kit that people and agents can follow to make a *new* film that looks, moves and sounds like the brand.
 
 ```text
 brandprint @linear
@@ -12,7 +12,7 @@ It runs on your computer, with no account, no API key and no login.
 
 ## What it does
 
-1. **Finds** the brand's own launch videos with Claude's web search: at least eight different searches, X posts first, the official YouTube channel when the X post can't be read. It only keeps URLs it actually saw, and never guesses an id.
+1. **Finds** the brand's own launch videos: first on its website (homepage, product pages, changelog, blog: embedded YouTube/Vimeo players and the site's own video files, including background loops), then the uploads on its official channels (YouTube, TikTok, Vimeo; Instagram and LinkedIn where they can be read without a login), then at least eight web searches. It only keeps URLs it actually saw, and never guesses an id.
 2. **Verifies** them with yt-dlp metadata (no download): title, date, duration, views. It drops livestreams, talks and anything over five minutes, and picks the most-viewed N (default 8).
 3. **Measures** each film with [dissect](https://github.com/0xpratzyy/dissect): every cut, pace, loudness, voice, music, frame sheets. Two small helpers add what dissect doesn't: the real colours from the frames (`palette.py`) and the on-screen text height in pixels (`textbox.py`).
 4. **Writes the kit** across the films. A rule goes in only when it recurs, and the kit says in how many films ("3 of 5"). Measured numbers come before adjectives; a font, hex or number it didn't see or measure is never invented.
@@ -53,11 +53,14 @@ cp -r plugins/brandprint/skills/brandprint ~/.claude/skills/
 Just talk to Claude:
 
 - `brandprint @raycast`
+- `brandprint linear.app`
+- `brandprint https://www.youtube.com/@vercel`
+- `brandprint tiktok.com/@duolingo`
 - `brandprint @linear, use 12 films`
 - `what's the video house style of @vercel?`
 - `make a launch video that looks like Notion's launches`
 
-Each run writes a folder `./brandprint-<handle>/`:
+Each run writes a folder `./brandprint-<slug>/`:
 
 ```text
 kit.md          the house style, readable by people and agents

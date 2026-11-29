@@ -15,9 +15,11 @@ The work has four stages: find the videos, verify them, measure them, write the 
 
 ## Input
 
-A brand's X handle (`@linear`, `linear`, or an x.com link). Optional: how many films (N, default 8; more films give a firmer kit but take longer) and `keep` to keep the raw downloads. If there is no handle, ask for one.
+Anything that points at the brand: an X handle (`@linear`, an x.com link), a website (`linear.app`, a changelog or blog URL), any channel (YouTube, TikTok, Instagram, LinkedIn, Vimeo), or just the brand's name. Several at once is best. Optional: how many films (N, default 8; more films give a firmer kit but take longer) and `keep` to keep the raw downloads. If nothing identifies the brand, ask for one link.
 
-Work in a folder `./brandprint-<handle>/` (lowercase handle, no `@`). Everything below goes in it.
+First pin down the brand: its name, website, and its official accounts (X, YouTube, TikTok, Instagram, LinkedIn, Vimeo). Take them from what the user gave, from the links in the website's header and footer, or from a web search, and confirm they are the official ones (the site links to them, or they link back). Write them to `brand.json`: `{"name": "", "site": "", "x": "", "youtube": "", "tiktok": "", "instagram": "", "linkedin": "", "vimeo": ""}` (empty when there is none).
+
+Work in a folder `./brandprint-<slug>/` (the brand name or handle, lowercase, no `@`). Everything below goes in it.
 
 ## Rules
 
@@ -30,7 +32,24 @@ Work in a folder `./brandprint-<handle>/` (lowercase handle, no `@`). Everything
 
 ## Stage 1: Find
 
-Find the launch videos the brand itself posted since 2022. Run **at least 8 different web searches**, for example:
+Find the launch videos the brand itself published since 2022, from every source in `brand.json`.
+
+**The website first** (it is often the best source: launch films sit on the homepage, product pages, the changelog, the blog and press pages). Open the homepage and the pages it links for product, changelog, blog, launch week, about and press. Collect every video those pages embed or link: YouTube and Vimeo embeds (`youtube.com/embed/<id>`, `player.vimeo.com/video/<id>`), `<video>` and `<source>` tags pointing at `.mp4`, `.webm` or `.m3u8` files, and links to the brand's X or YouTube posts. A self-hosted file counts like any other video: put its direct URL in `candidates.json` (yt-dlp reads direct file URLs and most embed pages). A background loop on the homepage is often the brand's best motion reference: keep it and label it `site loop`.
+
+Then **list every official channel's own uploads**. Listing needs no login for most platforms; if one asks for a login or blocks you, skip that channel and say so.
+
+```bash
+# one line per video: id | title | seconds | views
+yt-dlp --flat-playlist --playlist-end 60 --print "%(url)s|%(title)s|%(duration)s|%(view_count)s" "<channel url>"
+```
+
+- YouTube: `https://www.youtube.com/@<channel>/videos` (and `/shorts` for vertical launches)
+- TikTok: `https://www.tiktok.com/@<handle>`
+- Vimeo: `https://vimeo.com/<user>/videos`
+- Instagram: `https://www.instagram.com/<handle>/reels/` (often needs a login: then skip it, and use any reel links the site or search gave you, one URL at a time)
+- LinkedIn: no channel listing without a login; use post links the site or search gave you, one at a time.
+
+Then **search the web**: run **at least 8 different searches**, for example:
 
 - `x.com/<handle>/status`, `twitter.com/<handle>/status`
 - `@<handle> introducing`, `<handle> launch video`, `<handle> announcing`, `<handle> launch week`, `<handle> meet`, `<handle> is here`
@@ -40,7 +59,7 @@ Find the launch videos the brand itself posted since 2022. Run **at least 8 diff
 
 What counts: produced videos the brand itself posted for a launch, feature release, product reveal, teaser or brand campaign: motion graphics, UI animation, 3D, kinetic type, or cinematic shooting. Skip: livestreams, keynotes and event recordings, podcasts, webinars, interviews, tutorials, raw screen recordings, testimonials, memes, reposts of other accounts.
 
-Keep only the brand's **own** posts: X (`https://x.com/<handle>/status/<id>`) first; the brand's official YouTube upload (`https://www.youtube.com/watch?v=<id>`) when you can't find the X post.
+Keep only the brand's **own** videos: on its website, or posted by its official accounts (X `https://x.com/<handle>/status/<id>`, YouTube `https://www.youtube.com/watch?v=<id>`, TikTok, Vimeo, Instagram or LinkedIn when yt-dlp can read them without a login). When the same film is in several places, keep the copy with the best quality (usually YouTube or the site's own file) and list the others in `sources.md`.
 
 Search results often show X posts but not whether they carry a video. Also try the official YouTube channel directly; listing it needs no login:
 
@@ -51,7 +70,7 @@ yt-dlp --flat-playlist --playlist-end 60 --print "%(id)s|%(title)s|%(duration)s|
 Write `candidates.json`, up to 40 items, most viewed and most important first:
 
 ```json
-[{"url": "", "date": "YYYY-MM-DD or empty", "title": "what launched, under 80 chars", "kind": "launch film | feature launch | teaser | brand film", "views": 0}]
+[{"url": "", "date": "YYYY-MM-DD or empty", "title": "what launched, under 80 chars", "kind": "launch film | feature launch | teaser | brand film | site loop", "source": "site | x | youtube | tiktok | vimeo | instagram | linkedin", "views": 0}]
 ```
 
 ## Stage 2: Verify
@@ -122,7 +141,7 @@ Write `kit.md`, `kit.json` and `sources.md` (every URL used: the searches that f
 ## Output
 
 ```text
-brandprint-<handle>/
+brandprint-<slug>/
   kit.md          the house style, readable by people and agents
   kit.json        the same, structured
   films/<id>/     each film's dissect output (facts.md, data/, sheets/)
