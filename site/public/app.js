@@ -189,49 +189,65 @@
   }
   const rowsInto = (target, rows) => target.replaceChildren(...rows.map(([dt, dd]) => { const d = el("div"); d.append(el("dt", null, dt), el("dd", null, dd)); return d; }));
 
-  /* ── hero ── */
-  const heroBars = $("#hero-bars");
-  wireBars(heroBars);
-  const typed = $("#typed");
-
-  function renderHero(b, first) {
-    const fx = facts(b);
-    renderBars(heroBars, b.films);
-    $("#hero-insight").innerHTML = `<span class="notch" aria-hidden="true"></span><span>${fx.insight} The mark sits at 3 s.</span>`;
-    $("#hero-swatches").replaceChildren(...b.kit.palette.slice(0, 10).map((p) => {
-      const btn = el("button", "sw");
-      btn.type = "button";
-      btn.dataset.copy = p.hex;
-      btn.setAttribute("aria-label", `Copy ${p.hex}, ${p.role.split(" (")[0]}`);
-      btn.style.setProperty("--c", p.hex);
-      btn.style.setProperty("--fg", inkOn(p.hex));
-      btn.append(el("span", null, p.hex));
-      return btn;
-    }));
-    const k = b.kit;
-    const capPx = k.type && k.type.cap_px_1080 && k.type.cap_px_1080.headline;
-    rowsInto($("#hero-spec"), [
-      ["Cut rhythm", `${fx.cpm} cuts a minute`],
-      ["Loudness", k.sound && k.sound.lufs != null ? `${minus(k.sound.lufs)} LUFS` : "not measured"],
-      ["Title cap height", capPx ? `${capPx} px at 1080p` : "not measured"],
-      ["Voice", fx.wpm ? `${fx.wpm} words a minute` : "no voice-over"],
-    ]);
-
-    const cmd = `brandprint ${b.handle}`;
-    const token = ++state.typing;
-    if (reduce) { typed.textContent = cmd; scan(heroBars); return; }
-    let i = 0;
-    typed.textContent = "";
-    const tick = () => {
-      if (token !== state.typing) return;
-      typed.textContent = cmd.slice(0, ++i);
-      if (i < cmd.length) setTimeout(tick, first ? 34 + Math.random() * 46 : 22);
-      else setTimeout(() => token === state.typing && scan(heroBars), first ? 260 : 80);
-    };
-    setTimeout(tick, first ? 720 : 60);
+  /* ── hero: films made in a brand's style, one after the other. The backdrop takes the colours of the film on
+        screen (sampled from its own frames). ── */
+  const SHOWN = [
+    { kind: "fan film", title: "All treats. No tricks.", note: "In Phantom's house style, about its real scam detection.", src: "/films/phantom.mp4", poster: "/films/phantom.jpg", sky: ["#A89EEC", "#382D64", "#CC5A3D"] },
+    { kind: "concept film", title: "Eleven Interpreter", note: "Built from an ElevenLabs brand kit. The feature is made up.", src: "/films/eleven.mp4", poster: "/films/eleven.jpg", sky: ["#E38969", "#3B5E46", "#CB9F7F"] },
+  ];
+  const stage = $("#stage"), film = $("#film");
+  const filmTabs = $$("#film-tabs [role=tab]");
+  let filmAt = 0, filmWanted = !reduce;
+  function showFilm(i, play) {
+    filmAt = (i + SHOWN.length) % SHOWN.length;
+    const f = SHOWN[filmAt];
+    filmTabs.forEach((t, k) => { const on = k === filmAt; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
+    $("#film-title").textContent = f.title;
+    $("#film-note").textContent = f.note;
+    $("#film-kind").textContent = f.kind;
+    f.sky.forEach((c, k) => root.style.setProperty(`--s${k + 1}`, c));
+    $("#sky").dataset.film = filmAt;
+    if (!film.src.endsWith(f.src)) { film.poster = f.poster; film.src = f.src; }
+    if (play) film.play().catch(() => {});
   }
+  const syncStage = () => {
+    stage.classList.toggle("is-paused", film.paused);
+    $("#film-play").setAttribute("aria-label", film.paused ? "Play the film" : "Pause the film");
+  };
+  film.addEventListener("play", syncStage);
+  film.addEventListener("pause", syncStage);
+  film.addEventListener("ended", () => showFilm(filmAt + 1, true));
+  const toggleFilm = () => {
+    if (film.paused) { filmWanted = true; film.play().catch(() => {}); } else { filmWanted = false; film.pause(); }
+  };
+  film.addEventListener("click", toggleFilm);
+  $("#film-play").addEventListener("click", toggleFilm);
+  filmTabs.forEach((t, i) => {
+    t.addEventListener("click", () => { filmWanted = true; showFilm(i, true); });
+    t.addEventListener("keydown", (ev) => {
+      if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
+      ev.preventDefault();
+      filmWanted = true;
+      showFilm(filmAt + (ev.key === "ArrowRight" ? 1 : -1), true);
+      filmTabs[filmAt].focus();
+    });
+  });
+  const sound = $("#film-sound");
+  sound.addEventListener("click", () => {
+    film.muted = !film.muted;
+    sound.setAttribute("aria-pressed", String(!film.muted));
+    stage.classList.toggle("has-sound", !film.muted);
+    $("#film-sound-label").textContent = film.muted ? "Sound on" : "Sound off";
+    if (!film.muted && film.paused) { filmWanted = true; film.play().catch(() => {}); }
+  });
+  // it plays only while it is on screen, and only if the visitor has not paused it
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && filmWanted) film.play().catch(() => {});
+    else if (!e.isIntersecting) film.pause();
+  }, { threshold: 0.3 }).observe(stage);
+  showFilm(0, false);
 
-  /* the wall behind the hero: every measured film, in its own colours */
+  /* a film as one ribbon image: used for the video tiles in the rig */
   function ribbon(film) {
     const c = document.createElement("canvas");
     paint(c, film, 960, 40, 5, 7);
@@ -480,8 +496,7 @@
   new ResizeObserver(placeLit).observe($("#tabs"));
 
   /* ── brand switch: one choice drives the whole page ── */
-  let auto = brands.length > 1 && !reduce;
-  function setBrand(i, first) {
+  function setBrand(i) {
     state.i = i;
     const b = brands[i];
     root.style.setProperty("--accent", b.accent_ink);
@@ -497,7 +512,6 @@
     const prompt = `make a 30 s film for <new feature> in the style of ./brandprint-${b.slug}/kit.md`;
     $("#use-cmd").textContent = prompt;
     $("#use-copy").dataset.copy = prompt;
-    renderHero(b, first);
     renderRig(b);
     renderKit(b);
   }
@@ -510,11 +524,10 @@
       const dot = el("i");
       dot.style.setProperty("--c", b.accent);
       btn.append(dot, document.createTextNode(b.handle));
-      btn.addEventListener("click", () => { auto = false; if (state.i !== i) setBrand(i); });
+      btn.addEventListener("click", () => { if (state.i !== i) setBrand(i); });
       btn.addEventListener("keydown", (ev) => {
         if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
         ev.preventDefault();
-        auto = false;
         const n = (i + (ev.key === "ArrowRight" ? 1 : brands.length - 1)) % brands.length;
         setBrand(n);
         $$("button", box)[n].focus();
@@ -524,18 +537,6 @@
   });
   setBrand(0, true);
   setStage(1);
-  hang($("#wall"), 13);
-
-  // while nobody has chosen, the hero walks through the brands; it stops for good at the first choice
-  const print = $("#print");
-  let heroSeen = true, hovering = false;
-  new IntersectionObserver(([e]) => { heroSeen = e.isIntersecting; }, { threshold: 0.4 }).observe(print);
-  print.addEventListener("pointerenter", () => { hovering = true; });
-  print.addEventListener("pointerleave", () => { hovering = false; });
-  setInterval(() => {
-    if (!auto || !heroSeen || hovering || document.hidden || print.contains(document.activeElement)) return;
-    setBrand((state.i + 1) % brands.length);
-  }, 6800);
 
   /* ── copy buttons ── */
   async function copyText(text) {

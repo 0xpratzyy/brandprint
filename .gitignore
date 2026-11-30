@@ -10,3 +10,6 @@ films.json
 # site: local wrangler state
 .wrangler/
 node_modules/
+
+# site: the hero films are deployed from this machine, not kept in the repository
+site/public/films/

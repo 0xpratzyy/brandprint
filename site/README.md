@@ -16,6 +16,8 @@ Preview it with any static server:
 python3 -m http.server 4317 --directory public
 ```
 
-Deploy with `npx wrangler deploy` from this folder.
+Deploy with `npx wrangler deploy` from this folder. `worker.js` runs only for `/films/*`: the static host does not answer byte-range requests, and Safari will not play a video without them.
 
-The films are not in this repository, and no frame of any film is shown on the page: only measurements and colours averaged from the frames.
+The hero plays two films made in a brand's style (a Phantom fan film and an ElevenLabs concept film, both made with Refs and not affiliated with either brand). Those video files live in `public/films/` on the machine that deploys and are not in this repository. The hero backdrops in `public/bg/` are generated images.
+
+No frame of a brand's own launch film is shown on the page: the kit section shows only measurements and colours averaged from the frames.
