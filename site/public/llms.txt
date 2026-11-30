@@ -11,12 +11,13 @@
 
 ## Install (Claude Code)
 
-    /plugin marketplace add 0xpratzyy/brandprint
-    /plugin install brandprint@brandprint
-    /plugin marketplace add 0xpratzyy/dissect
-    /plugin install dissect@dissect
+One line in a terminal:
 
-It also needs uv, yt-dlp and ffmpeg (`brew install uv yt-dlp ffmpeg`). Then say: `brandprint @raycast`.
+    claude plugin marketplace add 0xpratzyy/brandprint && claude plugin install brandprint@brandprint
+
+Or inside Claude Code: `/plugin marketplace add 0xpratzyy/brandprint`, then `/plugin install brandprint@brandprint`. That is the whole install: the measuring engine (dissect) ships inside the plugin.
+
+Then say: `brandprint @raycast`. The first run checks for uv and ffmpeg and installs what is missing after telling you.
 
 ## Links
 

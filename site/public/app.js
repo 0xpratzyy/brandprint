@@ -572,7 +572,9 @@
   });
 
   /* ── ask for a brand: work out what the input is, write the sentence ── */
+  (() => {
   const input = $("#brand");
+  if (!input) return;                                    // the box is not on the page any more; kept for when it returns
   const kind = $("#kind");
   const err = $("#brand-err");
   const help = $("#brand-help");
@@ -631,6 +633,7 @@
   input.addEventListener("input", updateTry);
   $$(".chip[data-fill]").forEach((c) => c.addEventListener("click", () => { input.value = c.dataset.fill; updateTry(); }));
   $("#try-form").addEventListener("submit", (ev) => { ev.preventDefault(); if (!sayOut.hidden) sayCopy.click(); });
+  })();
 
   /* ── install: two methods ── */
   const itabs = $$("#install-seg [role=tab]");
@@ -742,6 +745,56 @@
     new ResizeObserver(() => { s.w = Math.max(1, box.getBoundingClientRect().width); draw(); }).observe(box);
     new IntersectionObserver((en) => { s.visible = en[0].isIntersecting; if (s.visible) run(); else stop(); }).observe(foot);
   })();
+
+  /* ── dither, as on Subtle: ivory dots on a grid, switched on where a density is above a 4x4 Bayer threshold.
+        "radial" grows out of one point (a panel's corner); "band" is densest along its middle row (a separator).
+        A slow, low swell moves the threshold, so only the fringe of each field stirs. Runs while on screen. ── */
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+  function ditherField(c) {
+    const o = JSON.parse(c.dataset.dither || "{}");
+    const shape = o.shape || "radial";
+    const cell = o.cell || 7, dot = o.dot || 2, ax = o.x ?? 0.5, ay = o.y ?? 0.5, reach = o.reach || 0.6, max = o.max || 0.9;
+    const ctx = c.getContext("2d");
+    let w = 0, h = 0, cols = 0, rows = 0, dpr = 1, seen = false, raf = 0, last = 0;
+    const draw = (now) => {
+      const t = reduce ? 0 : now / 1000;
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "rgb(242, 243, 244)";
+      const s = cell * dpr, d = dot * dpr, off = (s - d) / 2, aspect = w / Math.max(1, h);
+      for (let j = 0; j < rows; j++) {
+        const v = (j + 0.5) / rows;
+        for (let i = 0; i < cols; i++) {
+          const u = (i + 0.5) / cols;
+          const base = shape === "band"
+            ? 1 - (Math.abs(v - 0.5) * 2) / reach
+            : 1 - Math.hypot((u - ax) * aspect, v - ay) / (reach * Math.max(1, aspect));
+          if (base <= 0) continue;
+          const swell = 0.07 * Math.sin(u * 5.1 * aspect + v * 3.7 + t * 0.5) + 0.05 * Math.sin(u * 2.3 * aspect - v * 4.4 - t * 0.36);
+          if (Math.min(1, base + swell) * max > BAYER[(j & 3) * 4 + (i & 3)]) ctx.fillRect(i * s + off, j * s + off, d, d);
+        }
+      }
+    };
+    const size = () => {
+      const r = c.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = r.width; h = r.height;
+      cols = Math.max(1, Math.floor(w / cell)); rows = Math.max(1, Math.floor(h / cell));
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+      draw(performance.now());
+    };
+    const loop = (now) => {
+      raf = 0;
+      if (now - last > 110) { last = now; draw(now); }
+      if (seen) raf = requestAnimationFrame(loop);
+    };
+    new ResizeObserver(size).observe(c);
+    new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting && !reduce;
+      if (seen && !raf) raf = requestAnimationFrame(loop);
+    }).observe(c);
+  }
+  $$("canvas[data-dither]").forEach(ditherField);
 
   /* ── panel edges catch the pointer's light ── */
   if (canHover) {

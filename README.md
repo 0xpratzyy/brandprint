@@ -16,24 +16,27 @@ See it with real kits for three brands: **[brandprint.refs.video](https://brandp
 
 1. **Finds** the brand's own launch videos: first on its website (homepage, product pages, changelog, blog: embedded YouTube/Vimeo players and the site's own video files, including background loops), then the uploads on its official channels (YouTube, TikTok, Vimeo; Instagram and LinkedIn where they can be read without a login), then at least eight web searches. It only keeps URLs it actually saw, and never guesses an id.
 2. **Verifies** them with yt-dlp metadata (no download): title, date, duration, views. It drops livestreams, talks and anything over five minutes, and picks the most-viewed N (default 8).
-3. **Measures** each film with [dissect](https://github.com/0xpratzyy/dissect): every cut, pace, loudness, voice, music, frame sheets. Two small helpers add what dissect doesn't: the real colours from the frames (`palette.py`) and the on-screen text height in pixels (`textbox.py`).
+3. **Measures** each film with its built-in copy of [dissect](https://github.com/0xpratzyy/dissect): every cut, pace, loudness, voice, music, frame sheets. Two small helpers add what dissect doesn't: the real colours from the frames (`palette.py`) and the on-screen text height in pixels (`textbox.py`).
 4. **Writes the kit** across the films. A rule goes in only when it recurs, and the kit says in how many films ("3 of 5"). Measured numbers come before adjectives; a font, hex or number it didn't see or measure is never invented.
 
 ## Install
 
 ### Claude Code (plugin)
 
+One line in a terminal:
+
+```bash
+claude plugin marketplace add 0xpratzyy/brandprint && claude plugin install brandprint@brandprint
+```
+
+Or, inside Claude Code:
+
 ```text
 /plugin marketplace add 0xpratzyy/brandprint
 /plugin install brandprint@brandprint
 ```
 
-Brandprint measures with dissect, so install that too if you haven't:
-
-```text
-/plugin marketplace add 0xpratzyy/dissect
-/plugin install dissect@dissect
-```
+That is the whole install. The measuring engine ([dissect](https://github.com/0xpratzyy/dissect)) ships inside the plugin, and the first run checks your computer and sets up the two tools it needs.
 
 ### Any agent that reads `SKILL.md` files (manual)
 
@@ -43,12 +46,14 @@ cp -r plugins/brandprint/skills/brandprint ~/.claude/skills/
 
 ### Requirements
 
-| Tool | Why | Install |
+You don't have to install these by hand. On its first run Brandprint checks for them, tells you what is missing, and installs it (your agent asks before it runs the command).
+
+| Tool | Why | If you'd rather do it yourself |
 |---|---|---|
-| [uv](https://docs.astral.sh/uv/) | Runs the scripts and installs their Python packages | `brew install uv` |
-| yt-dlp | Reads video metadata and downloads for measuring | `brew install yt-dlp` or `uv tool install yt-dlp` |
+| [uv](https://docs.astral.sh/uv/) | Runs the scripts and installs their Python packages; also fetches yt-dlp on demand | `brew install uv` |
 | ffmpeg | Frames, audio, loudness | `brew install ffmpeg` |
-| [dissect](https://github.com/0xpratzyy/dissect) plugin | The measuring engine | see above |
+
+To check a computer at any time: `python3 plugins/brandprint/skills/brandprint/scripts/dissect/doctor.py`.
 
 ## Use
 

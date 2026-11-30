@@ -1,17 +1,17 @@
 ---
 name: brandprint
-description: Work out a brand's video house style from its own launch videos and write it as a reusable kit (kit.md and kit.json), so a new film can look, move and sound like the brand. Takes a brand's X handle (like @linear), finds the brand's official launch videos with web search, checks them with yt-dlp, measures them with dissect, and writes the palette, type, pacing, motion, transitions, sound and rules across the films. Use it whenever someone asks for a brand's video style or house style, "the style of @handle's launch videos", "brand kit from a brand's videos", or wants to make a video that looks like a brand's launches, even if they never say "brandprint".
+description: Work out a brand's video house style from its own launch videos and write it as a reusable kit (kit.md and kit.json), so a new film can look, move and sound like the brand. Takes anything that points at the brand (an X handle like @linear, a website, a channel, or just its name), finds the brand's official launch videos on its site, its channels and the web, checks them with yt-dlp, measures them with its built-in copy of dissect, and writes the palette, type, pacing, motion, transitions, sound and rules across the films. Use it whenever someone asks for a brand's video style or house style, "the style of @handle's launch videos", "brand kit from a brand's videos", or wants to make a video that looks like a brand's launches, even if they never say "brandprint".
 license: MIT
-compatibility: Needs internet access, yt-dlp, ffmpeg, uv and the dissect plugin (or its dissect.py script on disk). No account, API key or login.
+compatibility: Needs internet access. Uses uv and ffmpeg, and sets them up on the first run after telling the user. The measuring engine (dissect) ships inside the skill. No account, API key or login.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Brandprint
 
 Turn a brand's launch videos into a house-style kit that an agent can follow to make a *new* film in the same style.
 
-The work has four stages: find the videos, verify them, measure them, write the kit. Everything runs on this computer, with no account, key or login.
+The work has four stages: find the videos, verify them, measure them, write the kit. Everything runs on this computer, with no account, key or login, and nothing else to install: the measuring engine ships in this skill's `scripts/dissect/` folder.
 
 ## Input
 
@@ -29,6 +29,24 @@ Work in a folder `./brandprint-<slug>/` (the brand name or handle, lowercase, no
 - Delete the raw downloads at the end (move them to the Trash), unless the user asked to keep them.
 - Quotes from a film stay under 15 words.
 - Run the heavy work one film at a time.
+
+## Set up (first run)
+
+Before the first stage, check that this computer has what the run needs:
+
+```bash
+python3 <this skill's folder>/scripts/dissect/doctor.py
+```
+
+If it exits 0, go on. If it lists something as MISSING, only two things ever need installing: `uv` (runs the scripts and installs their Python packages) and `ffmpeg` (which brings `ffprobe`). The doctor prints the command for this computer; on a Mac it is `brew install uv ffmpeg`. Then:
+
+1. Tell the user in one line what you are about to install and why.
+2. Run the commands for `uv` and `ffmpeg` yourself, then run the doctor again. With `uv` there it stops listing Python and yt-dlp, because uv brings both.
+3. If a command needs a password, or the package manager isn't there, give the user that one command and wait.
+
+yt-dlp needs no install of its own once `uv` is there: wherever this file says `yt-dlp`, use `uvx yt-dlp` when `yt-dlp` isn't on the PATH. If `python3` itself is missing, check with `command -v uv ffmpeg ffprobe` instead.
+
+Don't install anything the doctor marks as optional, and don't ask the user to install another plugin.
 
 ## Stage 1: Find
 
@@ -87,18 +105,15 @@ Known limits to tell the user about:
 
 ## Stage 3: Measure
 
-Check that dissect is available: the `dissect` plugin's `scripts/dissect.py`, or `uv run` on a copy of it. If it isn't installed, tell the user the one-line install and wait:
+The measuring engine is dissect, and the copy this skill uses is in its own `scripts/dissect/` folder. Use that copy even when the dissect plugin is also installed, so every run measures the same way.
 
-```text
-/plugin marketplace add 0xpratzyy/dissect
-/plugin install dissect@dissect
-```
-
-Then, for each film in `films.json`, one at a time, into its own folder:
+For each film in `films.json`, one at a time, into its own folder:
 
 ```bash
-uv run <dissect>/scripts/dissect.py "<film url>" --depth quick --out films/<id> --keep-video --no-comments
+uv run <this skill's folder>/scripts/dissect/dissect.py "<film url>" --depth quick --no-timeline --out films/<id> --keep-video --no-comments
 ```
+
+Always pass `--no-timeline`: a kit is built from `facts.md`, `data/analysis.json` and the sheets, and dissect's frame-level timeline pass is not shipped with this skill.
 
 dissect writes `facts.md`, `data/analysis.json` and `sheets/*.jpg` into a dated sub-folder: move its contents up so each film lives in `films/<id>/` (`facts.md`, `data/`, `sheets/`, `source.mp4`). Quick depth is enough for a kit (36 frames per sheet, small speech model). Use `--depth standard` if the user wants finer detail. On the first run uv and Whisper download what they need; tell the user it's a one-time wait.
 

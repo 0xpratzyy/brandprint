@@ -90,7 +90,6 @@ h3 { font-size: 19px; line-height: 1.25; letter-spacing: -.015em; font-weight: 6
 .lede { color: var(--ink-2); font-size: clamp(17px, 1.45vw, 19px); line-height: 1.55; max-width: 46ch; text-wrap: pretty; }
 .fine { color: var(--faint); font-size: 14px; }
 .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
-.kicker::before { content: ""; width: 22px; height: 2px; border-radius: 1px; background: var(--accent); }
 .note { color: var(--faint); font-size: 14px; line-height: 1.55; max-width: 52ch; }
 .help { color: var(--faint); font-size: 13px; }
 .help a, .foot-note a, .stage a { color: var(--ink-2); box-shadow: inset 0 -1px 0 var(--line-2); transition: box-shadow .2s var(--ease), color .2s; }
@@ -880,4 +879,43 @@ code.inline { font-size: .88em; color: var(--ink-2); background: var(--raised); 
   .stage-play { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
   .stage-play svg { width: 24px; height: 24px; }
   .stage-legal { font-size: 13px; }
+}
+
+/* install, simple: one paste, one sentence */
+.go { display: grid; }
+.go > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; padding: 26px 0; border-top: 1px solid var(--line); }
+.go > li:last-child { border-bottom: 1px solid var(--line); }
+.go .num { font-family: var(--mono); font-size: 13px; color: var(--accent); padding-top: 4px; }
+.go h3 { font-size: 18px; margin-bottom: 14px; }
+.codeblock { align-items: flex-start; padding: 16px 12px 16px 18px; }
+.codeblock code { white-space: pre-wrap; line-height: 1.7; }
+.go-note { margin-top: 20px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.go-note a { color: var(--ink-2); box-shadow: inset 0 -1px 0 var(--line-2); transition: box-shadow .2s, color .2s; }
+.go-note a:hover { color: var(--ink); box-shadow: inset 0 -1px 0 var(--accent); }
+.install-grid { align-items: start; }
+
+/* room between the film's caption and the band under the hero */
+.hero3 { padding-bottom: clamp(52px, 6.5vw, 88px); }
+@media (max-width: 720px) {
+  .codeblock { flex-direction: column; align-items: stretch; gap: 12px; }
+  .codeblock .copy { justify-content: center; }
+  .codeblock .copy .i-check { left: calc(50% - 38px); }
+}
+
+/* Dither, the way Subtle uses it: ivory dots on a 4x4 Bayer grid, quiet, and tied to structure. It lives in two
+   places only. Inside the two big panels it grows out of the top-right corner and comes up a little on hover.
+   Between the kit and the install steps one band of it marks the break. Nothing floats behind whole sections. */
+#how .wrap::before, #kit .wrap::before, #try .wrap::before, #install .wrap::before { content: none; }
+.dz { position: absolute; pointer-events: none; display: block; image-rendering: pixelated; opacity: .15; transition: opacity .6s var(--ease); }
+.dz-corner { top: 0; right: 0; width: 58%; height: 64%; }
+.dz-low { top: auto; bottom: 0; width: 46%; height: 52%; }
+.rig > *:not(.dz), .viewer > *:not(.dz) { position: relative; z-index: 1; }
+.rig:hover .dz, .viewer:hover .dz { opacity: .26; }
+.dz-sep { position: relative; height: 72px; max-width: var(--max); margin: var(--sec) auto 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+.dz-sep .dz { inset: 0; width: 100%; height: 100%; opacity: .17; }
+.dz-sep + .sec { padding-top: clamp(56px, 7vw, 92px); }
+@media (max-width: 720px) {
+  .dz-corner { width: 78%; height: 46%; }
+  .dz-sep { height: 56px; }
 }

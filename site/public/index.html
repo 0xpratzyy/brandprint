@@ -51,7 +51,6 @@
   <div class="hero-art" aria-hidden="true"><div class="sky" id="sky" data-film="0"><i class="sky-a"></i><i class="sky-b"></i></div></div>
   <div class="wrap">
     <div class="hero-copy">
-      <p class="eyebrow" style="--i:0"><span class="pulse" aria-hidden="true"></span>Open source · MIT · v1.1.0</p>
       <h1 style="--i:1">Any brand's video style, <span class="hot">measured.</span></h1>
       <p class="lede" style="--i:2">Point it at a handle, a site or a channel. It measures the brand's launch videos and writes the house style as a kit your agent can follow.</p>
       <div class="cta" style="--i:3">
@@ -113,6 +112,7 @@
       </ol>
     </div>
     <div class="rig glass spot reveal" id="rig" data-stage="1" aria-hidden="true">
+      <canvas class="dz dz-corner dz-low" data-dither='{"x":1,"y":1,"reach":0.5,"max":0.85,"cell":6}' aria-hidden="true"></canvas>
       <header class="rig-head">
         <span class="path"><span class="dim">› </span><span data-cmd>brandprint @raycast</span></span>
         <span class="rig-step" id="rig-step">01 / 04</span>
@@ -147,6 +147,7 @@
     </div>
 
     <div class="viewer glass spot reveal" id="viewer">
+      <canvas class="dz dz-corner" data-dither='{"x":1,"y":0,"reach":0.56,"max":0.85,"cell":6}' aria-hidden="true"></canvas>
       <div class="viewer-head">
         <div class="brands" role="tablist" aria-label="Brand" data-brands></div>
         <p class="summary" id="kit-summary"></p>
@@ -235,85 +236,34 @@
   </div>
 </section>
 
+<div class="dz-sep" aria-hidden="true"><canvas class="dz" data-dither='{"shape":"band","reach":1,"max":0.5}'></canvas></div>
+
 <!-- ───────────── install ───────────── -->
 <section class="sec" id="install">
   <div class="wrap install-grid">
     <div class="reveal">
       <p class="kicker">Install</p>
       <h2>Up and running in a minute.</h2>
-      <div class="seg" role="tablist" aria-label="Install method" id="install-seg">
-        <button role="tab" aria-selected="true" aria-controls="i-plugin" id="it-plugin">Claude Code</button>
-        <button role="tab" aria-selected="false" aria-controls="i-manual" id="it-manual" tabindex="-1">Any agent</button>
-      </div>
-      <p class="fine">Free and open source under the MIT licence.</p>
     </div>
-
-    <div class="steps glass spot reveal">
-      <div id="i-plugin" role="tabpanel" aria-labelledby="it-plugin">
-        <ol class="step-list">
-          <li><span class="num">1</span><div><h3>Add Brandprint</h3>
-            <div class="cmds">
-              <div class="codeline"><code>/plugin marketplace add 0xpratzyy/brandprint</code><button type="button" class="copy copy-bare" data-copy="/plugin marketplace add 0xpratzyy/brandprint" aria-label="Copy command"><svg class="ico i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 5.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/></svg><svg class="ico i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg></button></div>
-              <div class="codeline"><code>/plugin install brandprint@brandprint</code><button type="button" class="copy copy-bare" data-copy="/plugin install brandprint@brandprint" aria-label="Copy command"><svg class="ico i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 5.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/></svg><svg class="ico i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg></button></div>
-            </div></div></li>
-          <li><span class="num">2</span><div><h3>Add dissect, the measuring engine</h3>
-            <div class="cmds">
-              <div class="codeline"><code>/plugin marketplace add 0xpratzyy/dissect</code><button type="button" class="copy copy-bare" data-copy="/plugin marketplace add 0xpratzyy/dissect" aria-label="Copy command"><svg class="ico i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 5.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/></svg><svg class="ico i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg></button></div>
-              <div class="codeline"><code>/plugin install dissect@dissect</code><button type="button" class="copy copy-bare" data-copy="/plugin install dissect@dissect" aria-label="Copy command"><svg class="ico i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 5.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/></svg><svg class="ico i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg></button></div>
-            </div></div></li>
-          <li><span class="num">3</span><div><h3>Check the three tools it runs</h3>
-            <div class="cmds">
-              <div class="codeline"><code>brew install uv yt-dlp ffmpeg</code><button type="button" class="copy copy-bare" data-copy="brew install uv yt-dlp ffmpeg" aria-label="Copy command"><svg class="ico i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 5.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/></svg><svg class="ico i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg></button></div>
-            </div></div></li>
-        </ol>
-      </div>
-      <div id="i-manual" role="tabpanel" aria-labelledby="it-manual" hidden>
-        <ol class="step-list">
-          <li><span class="num">1</span><div><h3>Get the repository</h3>
-            <div class="cmds">
-              <div class="codeline"><code>git clone https://github.com/0xpratzyy/brandprint</code><button type="button" class="copy copy-bare" data-copy="git clone https://github.com/0xpratzyy/brandprint" aria-label="Copy command"><svg class="ico i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 5.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/></svg><svg class="ico i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg></button></div>
-            </div></div></li>
-          <li><span class="num">2</span><div><h3>Copy the skill to where your agent reads skills</h3>
-            <div class="cmds">
-              <div class="codeline"><code>cp -r brandprint/plugins/brandprint/skills/brandprint ~/.claude/skills/</code><button type="button" class="copy copy-bare" data-copy="cp -r brandprint/plugins/brandprint/skills/brandprint ~/.claude/skills/" aria-label="Copy command"><svg class="ico i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 5.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/></svg><svg class="ico i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg></button></div>
-            </div></div></li>
-          <li><span class="num">3</span><div><h3>Install the tools, and <a href="https://github.com/0xpratzyy/dissect" rel="noopener">dissect</a> the same way</h3>
-            <div class="cmds">
-              <div class="codeline"><code>brew install uv yt-dlp ffmpeg</code><button type="button" class="copy copy-bare" data-copy="brew install uv yt-dlp ffmpeg" aria-label="Copy command"><svg class="ico i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 5.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/></svg><svg class="ico i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg></button></div>
-            </div></div></li>
-        </ol>
-      </div>
-
-      <form class="ask" id="try-form" autocomplete="off" novalidate>
-        <span class="num">4</span>
-        <div class="ask-in">
-          <label for="brand">Ask for a brand</label>
-          <div class="input-wrap">
-            <input id="brand" name="brand" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="@linear, linear.app or a name" aria-describedby="brand-help brand-err">
-            <span class="kind" id="kind" aria-live="polite"></span>
+    <div class="reveal">
+      <ol class="go">
+        <li>
+          <span class="num">1</span>
+          <div>
+            <h3>Paste this in your terminal</h3>
+            <div class="codeline codeblock"><code>claude plugin marketplace add 0xpratzyy/brandprint
+&amp;&amp; claude plugin install brandprint@brandprint</code><button type="button" class="copy" data-copy="claude plugin marketplace add 0xpratzyy/brandprint &amp;&amp; claude plugin install brandprint@brandprint"><svg class="ico i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 5.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/></svg><svg class="ico i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg><span class="copy-label">Copy</span></button></div>
           </div>
-          <p class="help" id="brand-help">A handle, a site, a channel or just a name.</p>
-          <p class="err" id="brand-err" role="alert" hidden></p>
-          <div class="quick" role="group" aria-label="Examples">
-            <button type="button" class="chip" data-fill="@raycast">@raycast</button>
-            <button type="button" class="chip" data-fill="linear.app">linear.app</button>
-            <button type="button" class="chip" data-fill="youtube.com/@vercel">youtube.com/@vercel</button>
-            <button type="button" class="chip" data-fill="tiktok.com/@duolingo">tiktok.com/@duolingo</button>
+        </li>
+        <li>
+          <span class="num">2</span>
+          <div>
+            <h3>Then say this to Claude</h3>
+            <div class="codeline"><code>brandprint @linear</code><button type="button" class="copy copy-bare" data-copy="brandprint @linear" aria-label="Copy"><svg class="ico i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 5.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/></svg><svg class="ico i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg></button></div>
           </div>
-          <div class="say-empty" id="say-empty">
-            <div class="ghost-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <p>What to say to Claude appears here.</p>
-          </div>
-          <div class="say-out" id="say-out" hidden>
-            <code id="say-cmd"></code>
-            <button type="button" class="copy" id="say-copy" data-copy="">
-              <svg class="ico i-copy" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 5.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/></svg>
-              <svg class="ico i-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg>
-              <span class="copy-label">Copy</span>
-            </button>
-          </div>
-        </div>
-      </form>
+        </li>
+      </ol>
+      <p class="go-note">That is the whole install. The first run checks your computer and sets up what it needs. On another agent, <a href="https://github.com/0xpratzyy/brandprint#install" rel="noopener">copy the skill folder</a>.</p>
     </div>
   </div>
 </section>
