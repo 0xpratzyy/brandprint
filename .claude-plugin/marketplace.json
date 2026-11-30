@@ -10,7 +10,7 @@
     {
       "name": "brandprint",
       "description": "Give it a brand's name, website or handle. It finds the brand's own launch videos, measures them, and writes the brand's video house style as kit.md and kit.json, so a new film can look, move and sound like the brand. One install: the measuring engine is built in.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "source": "./plugins/brandprint",
       "category": "productivity",
       "keywords": [

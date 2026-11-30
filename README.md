@@ -19,6 +19,26 @@ See it with real kits for three brands: **[brandprint.refs.video](https://brandp
 3. **Measures** each film with its built-in copy of [dissect](https://github.com/0xpratzyy/dissect): every cut, pace, loudness, voice, music, frame sheets. Two small helpers add what dissect doesn't: the real colours from the frames (`palette.py`) and the on-screen text height in pixels (`textbox.py`).
 4. **Writes the kit** across the films. A rule goes in only when it recurs, and the kit says in how many films ("3 of 5"). Measured numbers come before adjectives; a font, hex or number it didn't see or measure is never invented.
 
+## What it picks up
+
+**What the films share** (the rules):
+
+| | |
+|---|---|
+| Palette | hexes with roles, how often each appears, light or dark |
+| Type | typeface (named from the brand's own site when it can), weights, case, cap heights in px, how text enters and leaves |
+| Logo and end card | when the logo appears, the end-card layout, how long it holds, the call to action |
+| Motion | characteristic moves, how many frames an entrance takes, overshoot or not |
+| Pacing | length, shots, average shot, first cut, cuts per minute, how the hook is built |
+| Camera | framing, depth of field, how product UI is shown |
+| Transitions | the types that recur |
+| Sound | music, tempo, loudness, voice, captions |
+| Formats | the 2 to 5 film formats the brand reuses, each with a beat sheet |
+
+**What is the brand's own** (the toolbox): 5 to 12 signature elements, the things you'd recognise with the logo covered. A dot-grid pattern, a mascot, a bouncy way of entering, a typeface with character, portraits lit one way. Each one gets a name, a description precise enough to rebuild it, where it was seen, and a cropped still in `signatures/`. Anything that moves also gets a strip of 16 consecutive frames, so "jumpy" becomes "enters in 8 frames, overshoots, settles in 4". A signature is recorded even when only one film uses it, and the kit says so.
+
+**How it feels**: three to five plain words (playful, cute, cold, precise), each tied to the things in the kit that cause it.
+
 ## Install
 
 ### Claude Code (plugin)
@@ -72,6 +92,7 @@ Each run writes a folder `./brandprint-<slug>/`:
 ```text
 kit.md          the house style, readable by people and agents
 kit.json        the same, structured
+signatures/     a still for each signature element, and a frame strip for each one that moves
 films/<id>/     each film's dissect output: facts.md, data/ (analysis, palette), sheets/
 sources.md      every URL used
 candidates.json, films.json, verify-log.json
