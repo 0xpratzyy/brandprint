@@ -1,7 +1,19 @@
-// The site is static files. This Worker runs only for /films/* and adds what the static host leaves out:
-// byte ranges. Safari and iOS will not play a video unless the server answers a Range request with 206.
+// The site is static files. This Worker runs for /ingest/* (PostHog, below) and /films/*, where it adds what the
+// static host leaves out: byte ranges. Safari and iOS will not play a video unless the server answers a Range request with 206.
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    // PostHog through our own origin (public/analytics.js), so ad blockers don't drop it; the visitor's IP goes along for geo
+    if (url.pathname.startsWith("/ingest/")) {
+      const host = url.pathname.startsWith("/ingest/static/") ? "us-assets.i.posthog.com" : "us.i.posthog.com";
+      const target = new URL(url.pathname.replace(/^\/ingest/, "") + url.search, `https://${host}`);
+      const headers = new Headers(request.headers);
+      headers.delete("cookie");
+      headers.set("host", host);
+      const ip = request.headers.get("cf-connecting-ip");
+      if (ip) headers.set("x-forwarded-for", ip);
+      return fetch(target, { method: request.method, headers, body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body, redirect: "follow" });
+    }
     if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
     const whole = await env.ASSETS.fetch(new Request(request.url, { method: "GET" }));
     if (!whole.ok) return whole;
