@@ -33,6 +33,27 @@
   const nav = $("#nav");
   new IntersectionObserver(([e]) => nav.classList.toggle("is-stuck", !e.isIntersecting)).observe($("#top-sentinel"));
 
+  // Refs' Black Friday bar: a countdown, and the floating header sits under the bar while it is on screen.
+  const rbf = $("#rbf"), docEl = document.documentElement;
+  if (rbf && docEl.classList.contains("rbf-on")) {
+    const leftEl = $("#rbf-left");
+    const fmt = (ms) => {
+      const sec = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
+      const two = (n) => String(n).padStart(2, "0");
+      return d ? `${d}d ${two(h)}h ${two(m)}m` : `${h}h ${two(m)}m ${two(sec % 60)}s`;
+    };
+    const place = () => docEl.style.setProperty("--rbf-off", `${Math.max(0, rbf.offsetHeight - window.scrollY)}px`);
+    const tick = () => {
+      const ms = window.BP_BF_END - Date.now();
+      if (ms <= 0) { docEl.classList.remove("rbf-on"); docEl.style.removeProperty("--rbf-off"); clearInterval(timer); return; }
+      leftEl.textContent = fmt(ms);
+    };
+    const timer = setInterval(tick, 1000);
+    tick(); place();
+    window.addEventListener("scroll", place, { passive: true });
+    window.addEventListener("resize", place);
+  }
+
   /* ── reveal on scroll ── */
   const revealer = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); revealer.unobserve(e.target); }
