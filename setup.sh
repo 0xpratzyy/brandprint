@@ -47,12 +47,29 @@ if [ $NEED_UV -eq 1 ] || [ $NEED_FFMPEG -eq 1 ]; then
   { have ffmpeg && have ffprobe; } || { echo "setup: ffmpeg is still not on the PATH. Open a new terminal and run ./setup.sh again." >&2; exit 1; }
 fi
 
+# The check itself is dissect's doctor. Show its result rows, not its own header and command list.
+rows() { printf '%s\n' "$1" | grep -E '^(ok|MISSING|optional) |^ +-> ' || true; }
+
 if [ $CHECK -eq 1 ]; then
-  uv run python scripts/dissect/doctor.py
-  exit $?
+  if OUT=$(uv run python scripts/dissect/doctor.py 2>&1); then
+    rows "$OUT"
+    echo
+    echo "Ready. Nothing to install."
+    exit 0
+  fi
+  printf '%s\n' "$OUT"
+  exit 1
 fi
 
-echo "== checking the computer, and fetching the measuring engine's Python packages (one time, a minute or two)"
-uv run python scripts/dissect/doctor.py --warmup
-echo
-echo "Done. In Claude Code, say: brandprint @linear"
+echo "== checking this computer, and fetching the Python packages Brandprint measures with (one time, a minute or two)"
+if OUT=$(uv run python scripts/dissect/doctor.py --warmup 2>&1); then
+  rows "$OUT"
+  echo
+  echo "Ready. The speech model downloads the first time Brandprint measures a film."
+  echo "Done. In Claude Code, say: brandprint @linear"
+else
+  printf '%s\n' "$OUT"
+  echo
+  echo "setup: the check did not pass. Fix what it lists above and run ./setup.sh again." >&2
+  exit 1
+fi
