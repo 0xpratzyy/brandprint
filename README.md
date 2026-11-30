@@ -23,14 +23,17 @@ See it with real kits for three brands: **[brandprint.refs.video](https://brandp
 
 ### Claude Code (plugin)
 
+One line in a terminal installs Brandprint and dissect, the engine it measures with:
+
+```bash
+claude plugin marketplace add 0xpratzyy/brandprint && claude plugin install brandprint@brandprint && claude plugin marketplace add 0xpratzyy/dissect && claude plugin install dissect@dissect
+```
+
+Or, inside Claude Code:
+
 ```text
 /plugin marketplace add 0xpratzyy/brandprint
 /plugin install brandprint@brandprint
-```
-
-Brandprint measures with dissect, so install that too if you haven't:
-
-```text
 /plugin marketplace add 0xpratzyy/dissect
 /plugin install dissect@dissect
 ```

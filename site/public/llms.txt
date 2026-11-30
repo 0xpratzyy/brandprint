@@ -11,10 +11,11 @@
 
 ## Install (Claude Code)
 
-    /plugin marketplace add 0xpratzyy/brandprint
-    /plugin install brandprint@brandprint
-    /plugin marketplace add 0xpratzyy/dissect
-    /plugin install dissect@dissect
+One line in a terminal:
+
+    claude plugin marketplace add 0xpratzyy/brandprint && claude plugin install brandprint@brandprint && claude plugin marketplace add 0xpratzyy/dissect && claude plugin install dissect@dissect
+
+Or inside Claude Code: `/plugin marketplace add 0xpratzyy/brandprint`, `/plugin install brandprint@brandprint`, then the same two for `0xpratzyy/dissect` and `dissect@dissect`.
 
 It also needs uv, yt-dlp and ffmpeg (`brew install uv yt-dlp ffmpeg`). Then say: `brandprint @raycast`.
 
