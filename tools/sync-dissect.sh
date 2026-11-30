@@ -11,7 +11,7 @@ set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 src=${1:-"$here/../dissect"}
 from="$src/plugins/dissect/skills/dissect/scripts"
-to="$here/plugins/brandprint/skills/brandprint/scripts/dissect"
+to="$here/scripts/dissect"
 
 [ -f "$from/dissect.py" ] || { echo "no dissect checkout at $src" >&2; exit 1; }
 

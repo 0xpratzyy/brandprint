@@ -16,15 +16,15 @@
 - How it feels: three to five plain words, each tied to the things in the kit that cause it.
 - The brand's own font family names and logo, read from its website.
 
-## Install (Claude Code)
+## Install
 
-One line in a terminal:
+Brandprint is a skill: a folder the agent reads. Clone it into the agent's skills folder and run the setup once. For Claude Code:
 
-    claude plugin marketplace add 0xpratzyy/brandprint && claude plugin install brandprint@brandprint
+    git clone https://github.com/0xpratzyy/brandprint ~/.claude/skills/brandprint && ~/.claude/skills/brandprint/setup.sh
 
-Or inside Claude Code: `/plugin marketplace add 0xpratzyy/brandprint`, then `/plugin install brandprint@brandprint`. That is the whole install: the measuring engine (dissect) ships inside the plugin.
+For Codex use `~/.agents/skills/brandprint`, for OpenCode `~/.config/opencode/skills/brandprint`. `setup.sh` checks for uv and ffmpeg, installs what is missing and fetches the measuring engine's Python packages. The measuring engine (dissect) ships inside the skill.
 
-Then say: `brandprint @raycast`. The first run checks for uv and ffmpeg and installs what is missing after telling you.
+Then say: `brandprint @raycast`.
 
 ## Links
 

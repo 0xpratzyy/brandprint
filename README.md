@@ -41,39 +41,36 @@ See it with real kits for three brands: **[brandprint.refs.video](https://brandp
 
 ## Install
 
-### Claude Code (plugin)
+Brandprint is a skill: a folder your agent reads. Clone it into the agent's skills folder and run the setup once.
 
-One line in a terminal:
-
-```bash
-claude plugin marketplace add 0xpratzyy/brandprint && claude plugin install brandprint@brandprint
-```
-
-Or, inside Claude Code:
-
-```text
-/plugin marketplace add 0xpratzyy/brandprint
-/plugin install brandprint@brandprint
-```
-
-That is the whole install. The measuring engine ([dissect](https://github.com/0xpratzyy/dissect)) ships inside the plugin, and the first run checks your computer and sets up the two tools it needs.
-
-### Any agent that reads `SKILL.md` files (manual)
+**Claude Code**:
 
 ```bash
-cp -r plugins/brandprint/skills/brandprint ~/.claude/skills/
+git clone https://github.com/0xpratzyy/brandprint ~/.claude/skills/brandprint && ~/.claude/skills/brandprint/setup.sh
 ```
 
-### Requirements
+**Codex**:
 
-You don't have to install these by hand. On its first run Brandprint checks for them, tells you what is missing, and installs it (your agent asks before it runs the command).
+```bash
+git clone https://github.com/0xpratzyy/brandprint ~/.agents/skills/brandprint && ~/.agents/skills/brandprint/setup.sh
+```
 
-| Tool | Why | If you'd rather do it yourself |
+**OpenCode**:
+
+```bash
+git clone https://github.com/0xpratzyy/brandprint ~/.config/opencode/skills/brandprint && ~/.config/opencode/skills/brandprint/setup.sh
+```
+
+`setup.sh` checks for the two tools Brandprint needs, installs what is missing, and fetches the measuring engine's Python packages so the first run is quick. The measuring engine itself ([dissect](https://github.com/0xpratzyy/dissect)) ships inside the skill, so there is nothing else to add. To update later: `git -C ~/.claude/skills/brandprint pull`.
+
+| Tool | Why | What `setup.sh` does |
 |---|---|---|
-| [uv](https://docs.astral.sh/uv/) | Runs the scripts and installs their Python packages; also fetches yt-dlp on demand | `brew install uv` |
-| ffmpeg | Frames, audio, loudness | `brew install ffmpeg` |
+| [uv](https://docs.astral.sh/uv/) | Runs the scripts and installs their Python packages; also fetches yt-dlp on demand | `brew install uv`, or uv's own installer where there is no Homebrew |
+| ffmpeg | Frames, audio, loudness | `brew install ffmpeg`; without Homebrew it prints the command for your system |
 
-To check a computer at any time: `python3 plugins/brandprint/skills/brandprint/scripts/dissect/doctor.py`.
+`./setup.sh --check` only reports and installs nothing. If you skip setup, the skill runs the same check on its first use and tells you before it installs anything.
+
+The repo is also a Claude Code plugin, for anyone who prefers that: `claude plugin marketplace add 0xpratzyy/brandprint && claude plugin install brandprint@brandprint`.
 
 ## Use
 
