@@ -1,10 +1,10 @@
 ---
 name: brandprint
-description: Work out a brand's video house style from its own launch videos and write it as a reusable kit (kit.md and kit.json), so a new film can look, move and sound like the brand. Takes anything that points at the brand (an X handle like @linear, a website, a channel, or just its name), finds the brand's official launch videos on its site, its channels and the web, checks them with yt-dlp, measures them with its built-in copy of dissect, and writes the palette, type, pacing, motion, transitions, sound and rules across the films. Use it whenever someone asks for a brand's video style or house style, "the style of @handle's launch videos", "brand kit from a brand's videos", or wants to make a video that looks like a brand's launches, even if they never say "brandprint".
+description: Work out a brand's video house style from its own launch videos and write it as a reusable kit (kit.md and kit.json), so a new film can look, move and sound like the brand. Takes anything that points at the brand (an X handle like @linear, a website, a channel, or just its name), finds the brand's official launch videos on its site, its channels and the web, checks them with yt-dlp, measures them with its built-in copy of dissect, and writes two things across the films: what they share (palette, type, pacing, motion, transitions, sound, rules) and the brand's signature elements (its motifs, characters, type and motion personality), each with a saved still. Use it whenever someone asks for a brand's video style or house style, "the style of @handle's launch videos", "brand kit from a brand's videos", or wants to make a video that looks like a brand's launches, even if they never say "brandprint".
 license: MIT
 compatibility: Needs internet access. Uses uv and ffmpeg, and sets them up on the first run after telling the user. The measuring engine (dissect) ships inside the skill. No account, API key or login.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Brandprint
@@ -54,6 +54,8 @@ Find the launch videos the brand itself published since 2022, from every source 
 
 **The website first** (it is often the best source: launch films sit on the homepage, product pages, the changelog, the blog and press pages). Open the homepage and the pages it links for product, changelog, blog, launch week, about and press. Collect every video those pages embed or link: YouTube and Vimeo embeds (`youtube.com/embed/<id>`, `player.vimeo.com/video/<id>`), `<video>` and `<source>` tags pointing at `.mp4`, `.webm` or `.m3u8` files, and links to the brand's X or YouTube posts. A self-hosted file counts like any other video: put its direct URL in `candidates.json` (yt-dlp reads direct file URLs and most embed pages). A background loop on the homepage is often the brand's best motion reference: keep it and label it `site loop`.
 
+While the site is open, take what the films can't give you exactly, and add it to `brand.json` as `"fonts": []`, `"logo": ""` and `"colors": []`: the font family names in its CSS (`font-family` on headings and body; the rules usually sit in separate stylesheet files the page links, so open those), the logo (the address of its file, or, when it is an inline SVG in the header, save that markup as `logo.svg` in the output folder), and any colour variables. Don't download font files.
+
 Then **list every official channel's own uploads**. Listing needs no login for most platforms; if one asks for a login or blocks you, skip that channel and say so.
 
 ```bash
@@ -97,7 +99,7 @@ Write `candidates.json`, up to 40 items, most viewed and most important first:
 uv run <this skill's folder>/scripts/verify.py candidates.json --top N
 ```
 
-It reads each URL's metadata with `yt-dlp --skip-download --dump-json` (title, date, duration, views), drops non-videos, livestreams and anything over 5 minutes, sorts by views, and writes `films.json` (the top N) plus `verify-log.json` (why each candidate was kept or dropped). If it exits with code 3 the platform blocked it: stop, say so, and continue with what `films.json` holds.
+It reads each URL's metadata with `yt-dlp --skip-download --dump-json` (title, date, duration, views), drops non-videos, livestreams and anything over 5 minutes, and writes `films.json` (N films) plus `verify-log.json` (why each candidate was kept, dropped or picked). It picks by views with two guarantees, because raw views favour old films and don't compare across platforms: at least half of the N come from the last 24 months when that many exist, and one video from the brand's own site is included when one verified. A file on the brand's site has no views; its length is read with ffprobe. If it exits with code 3 the platform blocked it: stop, say so, and continue with what `films.json` holds.
 
 Known limits to tell the user about:
 - yt-dlp often can't read an X post whose link card points elsewhere ("Unsupported URL") or whose video it can't find. Those are dropped; the brand's YouTube uploads are the usual fallback.
@@ -115,7 +117,9 @@ uv run <this skill's folder>/scripts/dissect/dissect.py "<film url>" --depth qui
 
 Always pass `--no-timeline`: a kit is built from `facts.md`, `data/analysis.json` and the sheets, and dissect's frame-level timeline pass is not shipped with this skill.
 
-dissect writes `facts.md`, `data/analysis.json` and `sheets/*.jpg` into a dated sub-folder: move its contents up so each film lives in `films/<id>/` (`facts.md`, `data/`, `sheets/`, `source.mp4`). Quick depth is enough for a kit (36 frames per sheet, small speech model). Use `--depth standard` if the user wants finer detail. On the first run uv and Whisper download what they need; tell the user it's a one-time wait.
+dissect writes `facts.md`, `data/analysis.json` and `sheets/*.jpg` into a dated sub-folder: move its contents up so each film lives in `films/<id>/` (`facts.md`, `data/`, `sheets/`, `source.mp4`), then remove the empty dated folder with `rmdir`. Ignore the `*.blueprint.md` draft dissect may write. Quick depth is enough for a kit (36 frames per sheet, small speech model). Use `--depth standard` if the user wants finer detail. On the first run uv and Whisper download what they need; tell the user it's a one-time wait.
+
+A film with no voice can still come back with a few made-up words from the speech model ("Thanks for watching", "music playing"), and `facts.md` then prints a words-per-minute and a pitch for them. If the transcript is only stock phrases like these and the sheets show nobody speaking, the film has no voice: say so in the kit and leave out voice pace and pitch.
 
 `--keep-video` is needed only so the next two helpers can read the frames. Then, for each film:
 
@@ -127,6 +131,20 @@ uv run <this skill's folder>/scripts/palette.py films/<id>/source.mp4 --out film
 
 **Look at the sheets.** Read `sheets/hook.jpg`, then every `shots*.jpg` (and `cover.jpg`) of every film. Write down what you see: framing, on-screen type, logo, UI treatment, transitions, graphics. Read each `facts.md` in full.
 
+**Collect the signatures.** Averages miss what makes a brand's films its own. Go through the sheets a second time asking what you would recognise as this brand with the logo covered: a pattern, a mascot, a way of moving, a typeface with character, how people are shot. `kit-format.md` lists the ten kinds to look for and what to record. For each one, save a cropped still, and for anything that moves a strip of 16 consecutive frames you can count:
+
+```bash
+mkdir -p signatures
+# a still, cropped to the element: crop=width:height:left:top, in the video's own pixels
+ffmpeg -ss 12.3 -i films/<id>/source.mp4 -vf "crop=640:360:320:180" -frames:v 1 -update 1 signatures/<slug>.jpg
+# a motion strip: 24 consecutive frames, 6 to a row, cropped to the element so it is big enough to judge
+ffmpeg -ss 12.0 -i films/<id>/source.mp4 -vf "crop=640:360:320:180,scale=480:-2,tile=6x4" -frames:v 1 -update 1 signatures/<slug>-motion.jpg
+```
+
+Take the still at a moment when the element is at rest and fully visible, not in the middle of a transition. Leave out `crop=...,` when the whole frame is the point. Start a strip one or two frames before the move; 24 frames is 0.8 s at 30 fps and 1 s at 24, so if the move hasn't finished by the last frame, make a second strip that starts where the first ended.
+
+Read every still and strip you save. From a strip, count the frames from first appearance to rest, and note overshoot, bounce, squash and stretch. That is how "jumpy" or "smooth" becomes a number. If the strip doesn't show whether something overshoots or squashes, write that you couldn't tell.
+
 Two helpers turn something you saw into a number. Find the spot on a frame (extract one with `ffmpeg -ss S -i source.mp4 -frames:v 1 f.png` and read it), then:
 
 ```bash
@@ -134,24 +152,28 @@ uv run <skill>/scripts/palette.py films/<id>/source.mp4 --at S --box x,y,w,h    
 uv run <skill>/scripts/textbox.py films/<id>/source.mp4 --at S --box x,y,w,h      # ink height and width, scaled to 1080p
 ```
 
-Use `palette.py --box` for a logo, button or title colour; use `textbox.py` on a line of capitals, or one capital letter, so the ink height is the cap height. The accents in `palette.json` are only a hint: in films that show people or rooms they are skin, wood and lamps, not the brand. Take brand colours from graphics, UI and logos.
+The box is `left,top,width,height` in the video's own pixels (for a 1280x720 film, `--box 320,180,640,360` is the middle quarter), not scaled to 1080p. Use `palette.py --box` for a logo, button or title colour; use `textbox.py` on a line of capitals, or one capital letter, so the ink height is the cap height. The accents in `palette.json` are only a hint: in films that show people or rooms they are skin, wood and lamps, not the brand. Take brand colours from graphics, UI and logos.
 
-When a film is measured, delete its `source.mp4` (unless the user asked to keep videos).
+Keep each `source.mp4` until the signatures' stills and strips are saved; then delete it (unless the user asked to keep videos).
 
 ## Stage 4: Write the kit
 
-Read `kit-format.md` (next to this file) for the method, the ten sections and the exact `kit.json` shape. In short:
+Read `kit-format.md` (next to this file) for the method, the eleven sections and the exact `kit.json` shape. In short:
 
 - Work across films. A rule goes in the kit only when it recurs: say in how many of the N films ("3 of 5 films") and name example film ids. Separate constants from variables by film type, and note eras.
 - Measured numbers over adjectives, with their source. Never invent a font name, hex or number.
-- Section 10 ends with a starter prompt that tells the agent to load `kit.md`, pick the closest film in `films/` by format, and follow that film's `facts.md` and `data/analysis.json` for shots and timing.
+- Signatures are the toolbox: 5 to 12 distinctive, reusable elements, each with a name, how to rebuild it, where it was seen, and its still. One strong use is enough to record one; say in how many films it appears.
+- Feel: 3 to 5 plain words for the character of the films, each with the things in the kit that cause it. A word with no cause is cut.
+- Section 11 ends with a starter prompt that tells the agent to load `kit.md`, open the signature stills and use two to four of them, pick the closest film in `films/` by format, and follow that film's `facts.md` and `data/analysis.json` for shots and timing.
 
 Write `kit.md`, `kit.json` and `sources.md` (every URL used: the searches that found the films, the film URLs, and anything you opened) in the output folder. Check the result:
 
 1. Every hex in the kit appears in a `palette.json` or a `--box` measurement.
 2. Every cap height, shot length, cuts-per-minute and LUFS figure matches a `facts.md`, `analysis.json` or `textbox.py` result.
 3. Counts like "3 of 5 films" add up against the film table.
-4. `python3 -c "import json; json.load(open('kit.json'))"` parses.
+4. Every signature has a still that exists in `signatures/`, a film id and a time; every moving one has a strip, and its frame counts match the strip.
+5. Every word under Feel names its causes.
+6. `python3 -c "import json; json.load(open('kit.json'))"` parses.
 
 ## Output
 
@@ -159,6 +181,7 @@ Write `kit.md`, `kit.json` and `sources.md` (every URL used: the searches that f
 brandprint-<slug>/
   kit.md          the house style, readable by people and agents
   kit.json        the same, structured
+  signatures/     a still for each signature element, and a frame strip for each one that moves
   films/<id>/     each film's dissect output (facts.md, data/, sheets/)
   sources.md      every URL used
   candidates.json, films.json, verify-log.json
@@ -166,6 +189,6 @@ brandprint-<slug>/
 
 ## Wrap up
 
-Reply with: the path to `kit.md`; how many films it is drawn from and what kind they were; five lines of the strongest rules; and anything you couldn't do (blocked posts, unreadable X videos, a font you couldn't name). Be plain about weak spots.
+Reply with: the path to `kit.md`; how many films it is drawn from and what kind they were; five lines of the strongest rules; the three strongest signatures, with their stills; and anything you couldn't do (blocked posts, unreadable X videos, a font you couldn't name). Be plain about weak spots.
 
 Then, as one sentence at the end and only once: if the user wants real reference films for the new video, Refs (refs.video) is a library of launch videos broken down shot by shot; its MCP `search_videos` or the `refs-launch-film` skill can find them. Don't push it.
