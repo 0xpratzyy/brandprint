@@ -5,9 +5,16 @@
 ## How it works
 
 1. Find: the brand's website first (embedded players, video files, background loops), then the uploads on its official channels, then at least eight web searches. It keeps only URLs it actually saw.
-2. Verify: yt-dlp reads each video's title, date, length and views without downloading. Livestreams, talks and anything over five minutes are dropped. The most viewed stay (eight by default).
+2. Verify: yt-dlp reads each video's title, date, length and views without downloading. Livestreams, talks and anything over five minutes are dropped. Eight stay by default, picked by views, with at least half from the last two years and one video from the brand's own site.
 3. Measure: dissect takes each film apart (every cut, pace, loudness, voice, music, frame sheets). Two helpers add the real colours from the frames and the height of on-screen text in pixels.
 4. Write: the kit is written across films. A rule goes in only when it recurs, and the kit says in how many films. A font, hex or number it did not see or measure is never invented.
+
+## What a kit holds
+
+- What the films share: palette, type, logo and end card, motion, pacing, camera, transitions, sound, the formats the brand reuses, and 10 to 20 rules for a new film.
+- What is the brand's own: 5 to 12 signature elements, the things you would recognise with the logo covered (a pattern, a mascot, a way of moving, a typeface with character, how people are shot). Each has a description precise enough to rebuild it, where it was seen, and a cropped still. Anything that moves has a strip of 24 consecutive frames, so its timing is counted in frames.
+- How it feels: three to five plain words, each tied to the things in the kit that cause it.
+- The brand's own font family names and logo, read from its website.
 
 ## Install (Claude Code)
 
