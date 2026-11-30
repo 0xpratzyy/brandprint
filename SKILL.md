@@ -4,7 +4,7 @@ description: Work out a brand's video house style from its own launch videos and
 license: MIT
 compatibility: Needs internet access. Uses uv and ffmpeg, and sets them up on the first run after telling the user. The measuring engine (dissect) ships inside the skill. No account, API key or login.
 metadata:
-  version: "1.3.1"
+  version: "1.4.0"
 ---
 
 # Brandprint
@@ -35,18 +35,20 @@ Work in a folder `./brandprint-<slug>/` (the brand name or handle, lowercase, no
 Before the first stage, check that this computer has what the run needs:
 
 ```bash
-python3 <this skill's folder>/scripts/dissect/doctor.py
+<this skill's folder>/setup.sh --check
 ```
 
-If it exits 0, go on. If it lists something as MISSING, only two things ever need installing: `uv` (runs the scripts and installs their Python packages) and `ffmpeg` (which brings `ffprobe`). The doctor prints the command for this computer; on a Mac it is `brew install uv ffmpeg`. Then:
+If it exits 0, go on. If it says something is missing, only two things ever need installing: `uv` (runs the scripts and installs their Python packages) and `ffmpeg` (which brings `ffprobe`). Then:
 
 1. Tell the user in one line what you are about to install and why.
-2. Run the commands for `uv` and `ffmpeg` yourself, then run the doctor again. With `uv` there it stops listing Python and yt-dlp, because uv brings both.
-3. If a command needs a password, or the package manager isn't there, give the user that one command and wait.
+2. Run `<this skill's folder>/setup.sh`. It installs what is missing (with Homebrew on a Mac; uv's own installer elsewhere) and fetches the measuring engine's Python packages.
+3. If it stops because it can't install something itself (no Homebrew, or a command that needs a password), it prints the one command for this computer: give the user that command and wait.
 
-yt-dlp needs no install of its own once `uv` is there: wherever this file says `yt-dlp`, use `uvx yt-dlp` when `yt-dlp` isn't on the PATH. If `python3` itself is missing, check with `command -v uv ffmpeg ffprobe` instead.
+Where there is no bash (Windows), run `python scripts/dissect/doctor.py` from this skill's folder instead: it checks the same things and prints the install commands.
 
-Don't install anything the doctor marks as optional, and don't ask the user to install another plugin.
+yt-dlp needs no install of its own once `uv` is there: wherever this file says `yt-dlp`, use `uvx yt-dlp` when `yt-dlp` isn't on the PATH.
+
+Don't install anything the check marks as optional, and don't ask the user to install a plugin.
 
 ## Stage 1: Find
 
