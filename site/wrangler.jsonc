@@ -1,0 +1,11 @@
+{
+  // The Brandprint site: static files on Cloudflare Workers, served at brandprint.refs.video.
+  "name": "brandprint-site",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [{ "pattern": "brandprint.refs.video", "custom_domain": true }]
+}

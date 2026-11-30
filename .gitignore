@@ -6,3 +6,7 @@ __pycache__/
 brandprint-*/
 candidates.json
 films.json
+
+# site: local wrangler state
+.wrangler/
+node_modules/

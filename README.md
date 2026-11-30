@@ -10,6 +10,8 @@ brandprint @linear
 
 It runs on your computer, with no account, no API key and no login.
 
+See it with real kits for three brands: **[brandprint.refs.video](https://brandprint.refs.video)**.
+
 ## What it does
 
 1. **Finds** the brand's own launch videos: first on its website (homepage, product pages, changelog, blog: embedded YouTube/Vimeo players and the site's own video files, including background loops), then the uploads on its official channels (YouTube, TikTok, Vimeo; Instagram and LinkedIn where they can be read without a login), then at least eight web searches. It only keeps URLs it actually saw, and never guesses an id.
