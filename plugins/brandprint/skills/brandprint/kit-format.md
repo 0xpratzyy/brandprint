@@ -22,7 +22,7 @@ what changes with the kind of film. Prefer measured numbers over adjectives, and
 | shot lengths, cuts per minute, first cut, picture changes, motion | `facts.md` / `analysis.json` (`pacing`, `shots`) |
 | loudness (LUFS), music tempo (only when `confidence` is 0.5 or more), voice pace | `analysis.json` (`loudness`, `tempo`, `speech`) |
 | dominant colours and brightness | `data/palette.json` (`scripts/palette.py`) |
-| a brand colour you saw on a logo, button or card | `palette.py <video> --at S --box x,y,w,h` (median of that region) |
+| a brand colour you saw on a logo, button or card | `palette.py <video> --at S --box x,y,w,h` (median of that region; the box is left, top, width, height in the video's own pixels) |
 | cap height of a title | `textbox.py <video> --at S --box x,y,w,h`, scaled to 1080 px tall |
 | how fast something enters, whether it overshoots or bounces | a motion strip (below): count the frames |
 | font family names, logo file, colour variables | the brand's own website (its CSS and header); label them "(site)" |
@@ -58,14 +58,17 @@ with the logo covered, and could reuse in a new film?** Look for each of these k
 Record a signature even when only one film uses it, if it is strong and reusable; say "1 of N films"
 so the reader knows it is an experiment, not a habit. Aim for 5 to 12. For each one:
 
-1. **Save a still**, cropped to the thing itself, in `signatures/`:
-   `ffmpeg -ss S -i films/<id>/source.mp4 -vf crop=w:h:x:y -frames:v 1 -update 1 signatures/<slug>.jpg`
-2. **If it moves, save a motion strip**: 16 consecutive frames in one image, read left to right, top to bottom:
-   `ffmpeg -ss S -i films/<id>/source.mp4 -vf "scale=384:-2,tile=8x2" -frames:v 1 -update 1 signatures/<slug>-motion.jpg`
+1. **Save a still**, cropped to the thing itself, in `signatures/`, at a moment when it is at rest and
+   fully visible (not in the middle of a transition). `crop` is width:height:left:top in the video's own pixels:
+   `ffmpeg -ss 12.3 -i films/<id>/source.mp4 -vf "crop=640:360:320:180" -frames:v 1 -update 1 signatures/<slug>.jpg`
+2. **If it moves, save a motion strip**: 24 consecutive frames in one image, 6 to a row, read left to
+   right, top to bottom, cropped to the element so it is big enough to judge:
+   `ffmpeg -ss 12.0 -i films/<id>/source.mp4 -vf "crop=640:360:320:180,scale=480:-2,tile=6x4" -frames:v 1 -update 1 signatures/<slug>-motion.jpg`
    Start it one or two frames before the move. Read the strip and count: frames from first appearance
    to rest, whether it passes its resting place and comes back (overshoot), whether it bounces, whether
    the shape squashes or stretches, how many frames it then holds. Turn frames into seconds with the
-   film's frame rate. If 16 frames do not cover the move, make a second strip.
+   film's frame rate. If 24 frames do not cover the move, make a second strip that starts where the first
+   ended. If the strip does not show whether it overshoots or squashes, write that you could not tell.
 3. **Measure what can be measured**: its colour (`palette.py --box`), its size as a share of the frame
    width or height, a corner radius as a share of the element's height, the pitch of a pattern as a
    share of the frame width, a letter's cap height (`textbox.py`).
@@ -74,6 +77,8 @@ so the reader knows it is an experiment, not a habit. Aim for 5 to 12. For each 
    dots near the subject grow to twice the size" is a signature. "A cool dot pattern" is not.
 5. **Write what it is used for** (background, transition, hero object, end card, emphasis) and when a
    new film should use it.
+6. **Say which era it belongs to** when the brand's look has changed. A signature from an old look is
+   worth recording, but section 11 picks from the current one.
 
 The still and the strip are the evidence. A signature without a still, a film id and a time is cut.
 
@@ -89,9 +94,9 @@ should feel, so it can make choices the rules do not cover.
 
 The website was opened in stage 1. Take from it what the films cannot give you exactly:
 
-- font family names, from the site's CSS (`font-family` on headings and body). Name the font from here,
-  not from a guess at the frames. Do not download font files.
-- the logo's file address (an SVG in the header is usual).
+- font family names, from the site's CSS (`font-family` on headings and body; follow the page's
+  stylesheet links). Name the font from here, not from a guess at the frames. Do not download font files.
+- the logo: its file address, or, when it is an inline SVG in the header, that markup saved as `logo.svg`.
 - colour variables in the CSS, as a check on the palette.
 
 Label each "(site)". If the films use a different typeface from the site, say so.
@@ -110,10 +115,10 @@ One paragraph: the house style in three sentences, and the N films it is drawn f
 ## 5. Pacing and cut rhythm: length by film type, shots per film, average shot length, first cut, cuts per minute, how the hook is built (first 3 s), where the reveal lands.
 ## 6. Camera: virtual or real camera language, framing, depth of field, product-UI framing (device frames, floating panels, crops).
 ## 7. Transitions: the types that recur and their lengths, which are signatures.
-## 8. Sound and VO: music style, tempo, pulse or not, loudness target, sound design, voice-over or none, captions.
+## 8. Sound and VO: music style, tempo, pulse or not, loudness target, sound design, voice-over or none (a transcript of only stock phrases such as "thanks for watching" on a film where nobody speaks means none), captions.
 ## 9. Signature elements: the 5 to 12 signatures, strongest first. For each: a name, its kind, what it is and how to rebuild it, what it is used for, where it was seen (film id and time), in how many films, and its still (and motion strip) in `signatures/`.
 ## 10. Recurring formats: the 2 to 5 formats the brand reuses, each with a beat sheet in times and the film ids that follow it.
-## 11. Rules for a new film: 10 to 20 imperative rules ("Always...", "Never...") an agent must follow to stay on-brand, then the brand slots filled in (font, background, accents, logo treatment), then which 2 to 4 signatures a new film should carry, then a 120-200 word starter prompt.
+## 11. Rules for a new film: 10 to 20 imperative rules ("Always...", "Never...") an agent must follow to stay on-brand, then the brand slots filled in (font, background, accents, logo treatment), then which 2 to 4 signatures from the current era a new film should carry, then a 120-200 word starter prompt.
 ## Films
 A table: film id, title, posted, length, format (from section 10).
 ```
@@ -142,11 +147,12 @@ The same content as structured fields, exactly this shape, no comments:
  "camera": [], "transitions": [{"type": "", "frames": 0, "share": ""}],
  "sound": {"music": "", "bpm": null, "lufs": null, "vo": "", "captions": ""},
  "signatures": [{"name": "", "kind": "motif | character | graphic system | footage | type | motion | ui | layout | sound | copy",
-                 "what": "", "rebuild": "", "use": "", "films": "n of N films",
+                 "what": "", "rebuild": "", "use": "", "era": "", "films": "n of N films",
                  "seen": [{"film": "", "at_s": 0}], "still": "signatures/<slug>.jpg", "motion_strip": null, "measured": {}}],
  "formats": [{"name": "", "length_s": [0, 0], "beats": [""], "films": [""]}],
  "rules": [""]}
 ```
 
 Use `null` for anything you could not measure (`bpm`, a missing cap height, a transition's `frames`).
-Do not fill it with a guess.
+Do not fill it with a guess. A signature's `rebuild` carries the full recipe from section 9, not a
+shortened one: an agent may read only `kit.json`.

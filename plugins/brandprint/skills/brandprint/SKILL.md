@@ -54,7 +54,7 @@ Find the launch videos the brand itself published since 2022, from every source 
 
 **The website first** (it is often the best source: launch films sit on the homepage, product pages, the changelog, the blog and press pages). Open the homepage and the pages it links for product, changelog, blog, launch week, about and press. Collect every video those pages embed or link: YouTube and Vimeo embeds (`youtube.com/embed/<id>`, `player.vimeo.com/video/<id>`), `<video>` and `<source>` tags pointing at `.mp4`, `.webm` or `.m3u8` files, and links to the brand's X or YouTube posts. A self-hosted file counts like any other video: put its direct URL in `candidates.json` (yt-dlp reads direct file URLs and most embed pages). A background loop on the homepage is often the brand's best motion reference: keep it and label it `site loop`.
 
-While the site is open, take what the films can't give you exactly, and add it to `brand.json` as `"fonts": []`, `"logo": ""` and `"colors": []`: the font family names in its CSS (`font-family` on headings and body), the address of the logo file in the header, and any colour variables. Don't download font files.
+While the site is open, take what the films can't give you exactly, and add it to `brand.json` as `"fonts": []`, `"logo": ""` and `"colors": []`: the font family names in its CSS (`font-family` on headings and body; the rules usually sit in separate stylesheet files the page links, so open those), the logo (the address of its file, or, when it is an inline SVG in the header, save that markup as `logo.svg` in the output folder), and any colour variables. Don't download font files.
 
 Then **list every official channel's own uploads**. Listing needs no login for most platforms; if one asks for a login or blocks you, skip that channel and say so.
 
@@ -99,7 +99,7 @@ Write `candidates.json`, up to 40 items, most viewed and most important first:
 uv run <this skill's folder>/scripts/verify.py candidates.json --top N
 ```
 
-It reads each URL's metadata with `yt-dlp --skip-download --dump-json` (title, date, duration, views), drops non-videos, livestreams and anything over 5 minutes, sorts by views, and writes `films.json` (the top N) plus `verify-log.json` (why each candidate was kept or dropped). If it exits with code 3 the platform blocked it: stop, say so, and continue with what `films.json` holds.
+It reads each URL's metadata with `yt-dlp --skip-download --dump-json` (title, date, duration, views), drops non-videos, livestreams and anything over 5 minutes, and writes `films.json` (N films) plus `verify-log.json` (why each candidate was kept, dropped or picked). It picks by views with two guarantees, because raw views favour old films and don't compare across platforms: at least half of the N come from the last 24 months when that many exist, and one video from the brand's own site is included when one verified. A file on the brand's site has no views; its length is read with ffprobe. If it exits with code 3 the platform blocked it: stop, say so, and continue with what `films.json` holds.
 
 Known limits to tell the user about:
 - yt-dlp often can't read an X post whose link card points elsewhere ("Unsupported URL") or whose video it can't find. Those are dropped; the brand's YouTube uploads are the usual fallback.
@@ -117,7 +117,9 @@ uv run <this skill's folder>/scripts/dissect/dissect.py "<film url>" --depth qui
 
 Always pass `--no-timeline`: a kit is built from `facts.md`, `data/analysis.json` and the sheets, and dissect's frame-level timeline pass is not shipped with this skill.
 
-dissect writes `facts.md`, `data/analysis.json` and `sheets/*.jpg` into a dated sub-folder: move its contents up so each film lives in `films/<id>/` (`facts.md`, `data/`, `sheets/`, `source.mp4`). Quick depth is enough for a kit (36 frames per sheet, small speech model). Use `--depth standard` if the user wants finer detail. On the first run uv and Whisper download what they need; tell the user it's a one-time wait.
+dissect writes `facts.md`, `data/analysis.json` and `sheets/*.jpg` into a dated sub-folder: move its contents up so each film lives in `films/<id>/` (`facts.md`, `data/`, `sheets/`, `source.mp4`), then remove the empty dated folder with `rmdir`. Ignore the `*.blueprint.md` draft dissect may write. Quick depth is enough for a kit (36 frames per sheet, small speech model). Use `--depth standard` if the user wants finer detail. On the first run uv and Whisper download what they need; tell the user it's a one-time wait.
+
+A film with no voice can still come back with a few made-up words from the speech model ("Thanks for watching", "music playing"), and `facts.md` then prints a words-per-minute and a pitch for them. If the transcript is only stock phrases like these and the sheets show nobody speaking, the film has no voice: say so in the kit and leave out voice pace and pitch.
 
 `--keep-video` is needed only so the next two helpers can read the frames. Then, for each film:
 
@@ -133,11 +135,15 @@ uv run <this skill's folder>/scripts/palette.py films/<id>/source.mp4 --out film
 
 ```bash
 mkdir -p signatures
-ffmpeg -ss S -i films/<id>/source.mp4 -vf crop=w:h:x:y -frames:v 1 -update 1 signatures/<slug>.jpg
-ffmpeg -ss S -i films/<id>/source.mp4 -vf "scale=384:-2,tile=8x2" -frames:v 1 -update 1 signatures/<slug>-motion.jpg
+# a still, cropped to the element: crop=width:height:left:top, in the video's own pixels
+ffmpeg -ss 12.3 -i films/<id>/source.mp4 -vf "crop=640:360:320:180" -frames:v 1 -update 1 signatures/<slug>.jpg
+# a motion strip: 24 consecutive frames, 6 to a row, cropped to the element so it is big enough to judge
+ffmpeg -ss 12.0 -i films/<id>/source.mp4 -vf "crop=640:360:320:180,scale=480:-2,tile=6x4" -frames:v 1 -update 1 signatures/<slug>-motion.jpg
 ```
 
-Read every still and strip you save. From a strip, count the frames from first appearance to rest, and note overshoot, bounce, squash and stretch. That is how "jumpy" or "smooth" becomes a number.
+Take the still at a moment when the element is at rest and fully visible, not in the middle of a transition. Leave out `crop=...,` when the whole frame is the point. Start a strip one or two frames before the move; 24 frames is 0.8 s at 30 fps and 1 s at 24, so if the move hasn't finished by the last frame, make a second strip that starts where the first ended.
+
+Read every still and strip you save. From a strip, count the frames from first appearance to rest, and note overshoot, bounce, squash and stretch. That is how "jumpy" or "smooth" becomes a number. If the strip doesn't show whether something overshoots or squashes, write that you couldn't tell.
 
 Two helpers turn something you saw into a number. Find the spot on a frame (extract one with `ffmpeg -ss S -i source.mp4 -frames:v 1 f.png` and read it), then:
 
@@ -146,7 +152,7 @@ uv run <skill>/scripts/palette.py films/<id>/source.mp4 --at S --box x,y,w,h    
 uv run <skill>/scripts/textbox.py films/<id>/source.mp4 --at S --box x,y,w,h      # ink height and width, scaled to 1080p
 ```
 
-Use `palette.py --box` for a logo, button or title colour; use `textbox.py` on a line of capitals, or one capital letter, so the ink height is the cap height. The accents in `palette.json` are only a hint: in films that show people or rooms they are skin, wood and lamps, not the brand. Take brand colours from graphics, UI and logos.
+The box is `left,top,width,height` in the video's own pixels (for a 1280x720 film, `--box 320,180,640,360` is the middle quarter), not scaled to 1080p. Use `palette.py --box` for a logo, button or title colour; use `textbox.py` on a line of capitals, or one capital letter, so the ink height is the cap height. The accents in `palette.json` are only a hint: in films that show people or rooms they are skin, wood and lamps, not the brand. Take brand colours from graphics, UI and logos.
 
 Keep each `source.mp4` until the signatures' stills and strips are saved; then delete it (unless the user asked to keep videos).
 
