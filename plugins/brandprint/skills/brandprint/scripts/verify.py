@@ -14,9 +14,10 @@ Also writes verify-log.json: every candidate with why it was kept or dropped, an
 Dropped: not a video, livestream, longer than --max-minutes, or unreachable.
 A video file on the brand's own site has no platform metadata; its length is read with ffprobe.
 
-Picking the N: by views, with two guarantees, because raw views alone favour old films and one platform:
-  - at least half of the N are from the last --recent-months months, when that many exist;
-  - one film from the brand's own site ("source": "site") is included, when one verified.
+Picking the N: by views, because that is the best sign a film mattered, with one guarantee, because raw
+views alone favour old films: at least half of the N are from the last --recent-months months, when that
+many exist. On top of the N, one video from the brand's own site ("source": "site") is added when one
+verified. It is an extra, not one of the N, because a site video can turn out to be a customer's clip.
 
 If the platform answers "confirm you're not a bot" or asks for a login, the script STOPS and
 exits 3. Do not work around it: tell the user and finish with what you have.
@@ -79,15 +80,17 @@ def pick(kept, top, recent_months, today=None):
             why[f["id"]] = reason
 
     site = [f for f in kept if f.get("source") == "site"]
-    if site and top > 1:
-        take(site[0], "from the brand's own site")
-    recent = [f for f in by_views if f["date"] and f["date"] >= cutoff]
+    ranked = [f for f in by_views if f not in site[:1]]
+    recent = [f for f in ranked if f["date"] and f["date"] >= cutoff]
     need = min(len(recent), -(-top // 2))
     for f in recent[:need]:
         take(f, f"most viewed of the last {recent_months:g} months")
-    for f in by_views:
+    for f in ranked:
         take(f, "most viewed")
     chosen.sort(key=lambda f: -(f["views"] or 0))
+    if site:
+        chosen.append(site[0])
+        why[site[0]["id"]] = "extra: from the brand's own site"
     return chosen, why
 
 
@@ -142,7 +145,8 @@ def main():
             row["picked"] = why.get(row["id"], False)
     json.dump(films, open(a.out, "w"), indent=2)
     json.dump(log, open("verify-log.json", "w"), indent=2)
-    print(f"{len(kept)} verified, {len(films)} picked -> {a.out}")
+    extra = sum(1 for f in films if why.get(f["id"], "").startswith("extra"))
+    print(f"{len(kept)} verified, {len(films) - extra} picked" + (f" plus {extra} from the brand's site" if extra else "") + f" -> {a.out}")
     sys.exit(3 if blocked else 0)
 
 

@@ -15,8 +15,8 @@ See it with real kits for three brands: **[brandprint.refs.video](https://brandp
 ## What it does
 
 1. **Finds** the brand's own launch videos: first on its website (homepage, product pages, changelog, blog: embedded YouTube/Vimeo players and the site's own video files, including background loops), then the uploads on its official channels (YouTube, TikTok, Vimeo; Instagram and LinkedIn where they can be read without a login), then at least eight web searches. It only keeps URLs it actually saw, and never guesses an id.
-2. **Verifies** them with yt-dlp metadata (no download): title, date, duration, views. It drops livestreams, talks and anything over five minutes, and picks N (default 8) by views, keeping at least half from the last two years and one video from the brand's own site.
-3. **Measures** each film with its built-in copy of [dissect](https://github.com/0xpratzyy/dissect): every cut, pace, loudness, voice, music, frame sheets. Two small helpers add what dissect doesn't: the real colours from the frames (`palette.py`) and the on-screen text height in pixels (`textbox.py`).
+2. **Verifies** them with yt-dlp metadata (no download): title, date, duration, views. It drops livestreams, talks and anything over five minutes, and picks N (default 8) by views, keeping at least half from the last two years, plus one video from the brand's own site as an extra.
+3. **Measures** each film with its built-in copy of [dissect](https://github.com/0xpratzyy/dissect): every cut, pace, loudness, voice, music, frame sheets. Three small helpers add what dissect doesn't: the real colours from the frames (`palette.py`), the on-screen text height in pixels (`textbox.py`), and stills and numbered frame strips of anything worth a closer look (`strip.py`).
 4. **Writes the kit** across the films. A rule goes in only when it recurs, and the kit says in how many films ("3 of 5"). Measured numbers come before adjectives; a font, hex or number it didn't see or measure is never invented.
 
 ## What it picks up
@@ -35,7 +35,7 @@ See it with real kits for three brands: **[brandprint.refs.video](https://brandp
 | Sound | music, tempo, loudness, voice, captions |
 | Formats | the 2 to 5 film formats the brand reuses, each with a beat sheet |
 
-**What is the brand's own** (the toolbox): 5 to 12 signature elements, the things you'd recognise with the logo covered. A dot-grid pattern, a mascot, a bouncy way of entering, a typeface with character, portraits lit one way. Each one gets a name, a description precise enough to rebuild it, where it was seen, and a cropped still in `signatures/`. Anything that moves also gets a strip of 24 consecutive frames, so "jumpy" becomes "enters in 8 frames, overshoots, settles in 4". A signature is recorded even when only one film uses it, and the kit says so.
+**What is the brand's own** (the toolbox): 5 to 12 signature elements, the things you'd recognise with the logo covered. A dot-grid pattern, a mascot, a bouncy way of entering, a typeface with character, portraits lit one way. Each one gets a name, a description precise enough to rebuild it, where it was seen, and a cropped still in `signatures/`. Anything that moves also gets a strip of 24 numbered frames (`strip.py`), so "jumpy" becomes "enters in 8 frames, overshoots, settles in 4". A signature is recorded even when only one film uses it, and the kit says so.
 
 **How it feels**: three to five plain words (playful, cute, cold, precise), each tied to the things in the kit that cause it.
 
