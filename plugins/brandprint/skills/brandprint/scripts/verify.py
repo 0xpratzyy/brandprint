@@ -15,14 +15,28 @@ Dropped: not a video, livestream, longer than --max-minutes, or unreachable.
 If the platform answers "confirm you're not a bot" or asks for a login, the script STOPS and
 exits 3. Do not work around it: tell the user and finish with what you have.
 """
-import argparse, json, re, subprocess, sys, time
+import argparse, json, re, shutil, subprocess, sys, time
 
 BLOCK = re.compile(r"not a bot|sign in to confirm|log ?in|cookies|rate.?limit|429|authenticat", re.I)
 
 
+def ytdlp():
+    """yt-dlp on PATH, or the newest release fetched by uv (so yt-dlp needs no install of its own)."""
+    if shutil.which("yt-dlp"):
+        return [shutil.which("yt-dlp")]
+    if shutil.which("uvx"):
+        return [shutil.which("uvx"), "--from", "yt-dlp[default,curl-cffi]@latest", "yt-dlp"]
+    sys.exit("yt-dlp not found. Install uv (it fetches yt-dlp on demand) or yt-dlp itself, then run again.")
+
+
+YTDLP = None
+
+
 def meta(url):
-    p = subprocess.run(["yt-dlp", "--skip-download", "--dump-json", "--no-playlist", "--no-warnings",
-                        "--no-update", url], capture_output=True, text=True, timeout=90)
+    global YTDLP
+    YTDLP = YTDLP or ytdlp()
+    p = subprocess.run(YTDLP + ["--skip-download", "--dump-json", "--no-playlist", "--no-warnings",
+                                "--no-update", url], capture_output=True, text=True, timeout=180)
     if p.returncode != 0:
         return None, (p.stderr.strip().splitlines() or ["failed"])[-1]
     return json.loads(p.stdout.splitlines()[0]), ""
