@@ -4,7 +4,7 @@ description: Work out a brand's video house style from its own launch videos and
 license: MIT
 compatibility: Needs internet access. Uses uv and ffmpeg, and sets them up on the first run after telling the user. The measuring engine (dissect) ships inside the skill. No account, API key or login.
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # Brandprint
@@ -54,7 +54,7 @@ Find the launch videos the brand itself published since 2022, from every source 
 
 **The website first** (it is often the best source: launch films sit on the homepage, product pages, the changelog, the blog and press pages). Open the homepage and the pages it links for product, changelog, blog, launch week, about and press. Collect every video those pages embed or link: YouTube and Vimeo embeds (`youtube.com/embed/<id>`, `player.vimeo.com/video/<id>`), `<video>` and `<source>` tags pointing at `.mp4`, `.webm` or `.m3u8` files, and links to the brand's X or YouTube posts. A self-hosted file counts like any other video: put its direct URL in `candidates.json` (yt-dlp reads direct file URLs and most embed pages). A background loop on the homepage is often the brand's best motion reference: keep it and label it `site loop`.
 
-While the site is open, take what the films can't give you exactly, and add it to `brand.json` as `"fonts": []`, `"logo": ""` and `"colors": []`: the font family names in its CSS (`font-family` on headings and body; the rules usually sit in separate stylesheet files the page links, so open those), the logo (the address of its file, or, when it is an inline SVG in the header, save that markup as `logo.svg` in the output folder), and any colour variables. Don't download font files.
+While the site is open, take what the films can't give you exactly, and add it to `brand.json` as `"fonts": []`, `"logo": ""` and `"colors": []`: the font family names in its CSS (`font-family` on headings and body; the rules usually sit in separate stylesheet files the page links, so open those), the logo (the address of its file, or, when it is an inline SVG in the header, save that markup as `logo.svg` in the output folder; look for the `<svg>` whose `aria-label` or `<title>` is the brand's name), and any colour variables. Don't download font files.
 
 Then **list every official channel's own uploads**. Listing needs no login for most platforms; if one asks for a login or blocks you, skip that channel and say so.
 
@@ -99,7 +99,7 @@ Write `candidates.json`, up to 40 items, most viewed and most important first:
 uv run <this skill's folder>/scripts/verify.py candidates.json --top N
 ```
 
-It reads each URL's metadata with `yt-dlp --skip-download --dump-json` (title, date, duration, views), drops non-videos, livestreams and anything over 5 minutes, and writes `films.json` (N films) plus `verify-log.json` (why each candidate was kept, dropped or picked). It picks by views with two guarantees, because raw views favour old films and don't compare across platforms: at least half of the N come from the last 24 months when that many exist, and one video from the brand's own site is included when one verified. A file on the brand's site has no views; its length is read with ffprobe. If it exits with code 3 the platform blocked it: stop, say so, and continue with what `films.json` holds.
+It reads each URL's metadata with `yt-dlp --skip-download --dump-json` (title, date, duration, views), drops non-videos, livestreams and anything over 5 minutes, and writes `films.json` (N films) plus `verify-log.json` (why each candidate was kept, dropped or picked). It picks the N by views with one guarantee, because raw views favour old films: at least half come from the last 24 months when that many exist. On top of the N it adds one video from the brand's own site when one verified (a file on the site has no views; its length is read with ffprobe). That one is an extra because you can't know what it is until you see it: if it turns out to be a customer's clip or stock footage and not the brand's own production, say so and keep it out of every rule and signature. If it exits with code 3 the platform blocked it: stop, say so, and continue with what `films.json` holds.
 
 Known limits to tell the user about:
 - yt-dlp often can't read an X post whose link card points elsewhere ("Unsupported URL") or whose video it can't find. Those are dropped; the brand's YouTube uploads are the usual fallback.
@@ -117,9 +117,9 @@ uv run <this skill's folder>/scripts/dissect/dissect.py "<film url>" --depth qui
 
 Always pass `--no-timeline`: a kit is built from `facts.md`, `data/analysis.json` and the sheets, and dissect's frame-level timeline pass is not shipped with this skill.
 
-dissect writes `facts.md`, `data/analysis.json` and `sheets/*.jpg` into a dated sub-folder: move its contents up so each film lives in `films/<id>/` (`facts.md`, `data/`, `sheets/`, `source.mp4`), then remove the empty dated folder with `rmdir`. Ignore the `*.blueprint.md` draft dissect may write. Quick depth is enough for a kit (36 frames per sheet, small speech model). Use `--depth standard` if the user wants finer detail. On the first run uv and Whisper download what they need; tell the user it's a one-time wait.
+dissect writes `facts.md`, `data/analysis.json` and `sheets/*.jpg` into a dated sub-folder: move its contents up so each film lives in `films/<id>/` (`facts.md`, `data/`, `sheets/`, `source.mp4`), then remove the empty dated folder: `d=$(ls -d films/<id>/20*/) && mv "$d"* films/<id>/ && rmdir "$d"`. Ignore the `*.blueprint.md` draft dissect may write. Quick depth is enough for a kit (36 frames per sheet, small speech model). Use `--depth standard` if the user wants finer detail. On the first run uv and Whisper download what they need; tell the user it's a one-time wait.
 
-A film with no voice can still come back with a few made-up words from the speech model ("Thanks for watching", "music playing"), and `facts.md` then prints a words-per-minute and a pitch for them. If the transcript is only stock phrases like these and the sheets show nobody speaking, the film has no voice: say so in the kit and leave out voice pace and pitch.
+A film with no voice can still come back with a few made-up words from the speech model ("Thanks for watching", "music playing"), and `facts.md` then prints a words-per-minute and a pitch for them. If the transcript is only stock phrases like these and the sheets show nobody speaking, the film has no voice: say so in the kit and leave out voice pace and pitch. A transcript can also be in the wrong language or garbled when a film mixes languages: quote only words you can also read as captions on the sheets.
 
 `--keep-video` is needed only so the next two helpers can read the frames. Then, for each film:
 
@@ -131,17 +131,18 @@ uv run <this skill's folder>/scripts/palette.py films/<id>/source.mp4 --out film
 
 **Look at the sheets.** Read `sheets/hook.jpg`, then every `shots*.jpg` (and `cover.jpg`) of every film. Write down what you see: framing, on-screen type, logo, UI treatment, transitions, graphics. Read each `facts.md` in full.
 
-**Collect the signatures.** Averages miss what makes a brand's films its own. Go through the sheets a second time asking what you would recognise as this brand with the logo covered: a pattern, a mascot, a way of moving, a typeface with character, how people are shot. `kit-format.md` lists the ten kinds to look for and what to record. For each one, save a cropped still, and for anything that moves a strip of 16 consecutive frames you can count:
+**Collect the signatures.** Averages miss what makes a brand's films its own. Go through the sheets a second time asking what you would recognise as this brand with the logo covered: a pattern, a mascot, a way of moving, a typeface with character, how people are shot. `kit-format.md` lists the ten kinds to look for and what to record. For each one, save a cropped still, and for anything that moves a strip of 24 numbered frames you can count:
 
 ```bash
-mkdir -p signatures
-# a still, cropped to the element: crop=width:height:left:top, in the video's own pixels
-ffmpeg -ss 12.3 -i films/<id>/source.mp4 -vf "crop=640:360:320:180" -frames:v 1 -update 1 signatures/<slug>.jpg
-# a motion strip: 24 consecutive frames, 6 to a row, cropped to the element so it is big enough to judge
-ffmpeg -ss 12.0 -i films/<id>/source.mp4 -vf "crop=640:360:320:180,scale=480:-2,tile=6x4" -frames:v 1 -update 1 signatures/<slug>-motion.jpg
+# 1. find the moment: 24 frames spread over a few seconds, each labelled with its time
+uv run <this skill's folder>/scripts/strip.py films/<id>/source.mp4 --find --at 10 --seconds 4 --out find.jpg
+# 2. the still, cropped to the element
+uv run <this skill's folder>/scripts/strip.py films/<id>/source.mp4 --still --at 12.3 --box 320,180,640,360 --out signatures/<slug>.jpg
+# 3. the motion strip: 24 frames in a row from that moment, each labelled with its frame number and time
+uv run <this skill's folder>/scripts/strip.py films/<id>/source.mp4 --at 12.0 --box 320,180,640,360 --out signatures/<slug>-motion.jpg
 ```
 
-Take the still at a moment when the element is at rest and fully visible, not in the middle of a transition. Leave out `crop=...,` when the whole frame is the point. Start a strip one or two frames before the move; 24 frames is 0.8 s at 30 fps and 1 s at 24, so if the move hasn't finished by the last frame, make a second strip that starts where the first ended.
+`--box` is `left,top,width,height` in the video's own pixels, the same as the other helpers; leave it out when the whole frame is the point. The sheets only give rough times, so use `--find` first: read it, pick the tile just before the move starts, and start the strip there. Take the still at a moment when the element is at rest and fully visible, not in the middle of a transition. A strip covers about 0.8 to 1 second whatever the frame rate (films at 50 or 60 frames a second are sampled every second frame, and the labels keep the real frame numbers); `strip.py` prints the frame rate and the time covered. If the move hasn't finished by the last tile, make a second strip that starts where the first ended. Look at each strip before you keep it: one that shows no movement, or the wrong shot, is retaken.
 
 Read every still and strip you save. From a strip, count the frames from first appearance to rest, and note overshoot, bounce, squash and stretch. That is how "jumpy" or "smooth" becomes a number. If the strip doesn't show whether something overshoots or squashes, write that you couldn't tell.
 

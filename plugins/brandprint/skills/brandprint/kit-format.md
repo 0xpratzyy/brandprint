@@ -59,15 +59,17 @@ Record a signature even when only one film uses it, if it is strong and reusable
 so the reader knows it is an experiment, not a habit. Aim for 5 to 12. For each one:
 
 1. **Save a still**, cropped to the thing itself, in `signatures/`, at a moment when it is at rest and
-   fully visible (not in the middle of a transition). `crop` is width:height:left:top in the video's own pixels:
-   `ffmpeg -ss 12.3 -i films/<id>/source.mp4 -vf "crop=640:360:320:180" -frames:v 1 -update 1 signatures/<slug>.jpg`
-2. **If it moves, save a motion strip**: 24 consecutive frames in one image, 6 to a row, read left to
-   right, top to bottom, cropped to the element so it is big enough to judge:
-   `ffmpeg -ss 12.0 -i films/<id>/source.mp4 -vf "crop=640:360:320:180,scale=480:-2,tile=6x4" -frames:v 1 -update 1 signatures/<slug>-motion.jpg`
-   Start it one or two frames before the move. Read the strip and count: frames from first appearance
-   to rest, whether it passes its resting place and comes back (overshoot), whether it bounces, whether
-   the shape squashes or stretches, how many frames it then holds. Turn frames into seconds with the
-   film's frame rate. If 24 frames do not cover the move, make a second strip that starts where the first
+   fully visible (not in the middle of a transition). `--box` is left,top,width,height in the video's own pixels:
+   `uv run scripts/strip.py films/<id>/source.mp4 --still --at 12.3 --box 320,180,640,360 --out signatures/<slug>.jpg`
+2. **If it moves, save a motion strip**: 24 frames in a row in one image, 6 to a row, each labelled with
+   its frame number and time, cropped to the element so it is big enough to judge. Find the start of the
+   move first with `--find` (24 frames spread over a few seconds, labelled with their times):
+   `uv run scripts/strip.py films/<id>/source.mp4 --find --at 10 --seconds 4 --out find.jpg`
+   `uv run scripts/strip.py films/<id>/source.mp4 --at 12.0 --box 320,180,640,360 --out signatures/<slug>-motion.jpg`
+   Start it one or two frames before the move. A strip that shows no movement, or the wrong shot, is
+   retaken. Read the strip and count: frames from first appearance to rest, whether it passes its resting place and comes back (overshoot), whether it bounces, whether
+   the shape squashes or stretches, how many frames it then holds. The labels give the time of each frame; `strip.py`
+   also prints the film's frame rate. If 24 frames do not cover the move, make a second strip that starts where the first
    ended. If the strip does not show whether it overshoots or squashes, write that you could not tell.
 3. **Measure what can be measured**: its colour (`palette.py --box`), its size as a share of the frame
    width or height, a corner radius as a share of the element's height, the pitch of a pattern as a
@@ -101,7 +103,7 @@ The website was opened in stage 1. Take from it what the films cannot give you e
 
 Label each "(site)". If the films use a different typeface from the site, say so.
 
-## kit.md (1,500 to 3,000 words)
+## kit.md (1,500 to 4,000 words; section 9 may take a third of it)
 
 Exactly these headings. The text after the colon says what goes in the section.
 
