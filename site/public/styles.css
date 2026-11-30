@@ -90,7 +90,6 @@ h3 { font-size: 19px; line-height: 1.25; letter-spacing: -.015em; font-weight: 6
 .lede { color: var(--ink-2); font-size: clamp(17px, 1.45vw, 19px); line-height: 1.55; max-width: 46ch; text-wrap: pretty; }
 .fine { color: var(--faint); font-size: 14px; }
 .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
-.kicker::before { content: ""; width: 22px; height: 2px; border-radius: 1px; background: var(--accent); }
 .note { color: var(--faint); font-size: 14px; line-height: 1.55; max-width: 52ch; }
 .help { color: var(--faint); font-size: 13px; }
 .help a, .foot-note a, .stage a { color: var(--ink-2); box-shadow: inset 0 -1px 0 var(--line-2); transition: box-shadow .2s var(--ease), color .2s; }
