@@ -20,6 +20,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/figtree-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dm-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/bg/phantom.jpg" as="image">
 <link rel="stylesheet" href="/styles.css">
 <script src="/boot.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Brandprint","description":"Measures a brand's launch videos and writes its video house style as a kit an agent can follow.","codeRepository":"https://github.com/0xpratzyy/brandprint","license":"https://opensource.org/licenses/MIT","programmingLanguage":"Python","url":"https://brandprint.refs.video/","author":{"@type":"Organization","name":"Refs","url":"https://refs.video"}}</script>
@@ -37,42 +38,56 @@
   <nav class="nav-links" aria-label="Sections">
     <a href="#how">How it works</a>
     <a href="#kit">The kit</a>
-    <a href="https://github.com/0xpratzyy/brandprint" rel="noopener">GitHub<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+    <a href="#faq">Questions</a>
   </nav>
+  <a class="gh" href="https://github.com/0xpratzyy/brandprint" rel="noopener"><svg class="star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6l1.9 4 4.4.5-3.2 3 .9 4.3L8 11.3l-4 2.1.9-4.3-3.2-3 4.4-.5z"/></svg>GitHub</a>
   <a class="btn btn-ivory btn-sm" href="#install">Install</a>
 </header>
 
 <main id="main">
 
 <!-- ───────────── hero ───────────── -->
-<section class="hero" id="top">
-  <div class="hero-art" aria-hidden="true">
-    <div class="mesh"></div>
-    <div class="wall" id="wall"></div>
-  </div>
-  <div class="wrap hero-grid">
+<section class="hero hero3" id="top">
+  <div class="hero-art" aria-hidden="true"><div class="sky" id="sky" data-film="0"><i class="sky-a"></i><i class="sky-b"></i></div></div>
+  <div class="wrap">
     <div class="hero-copy">
       <p class="eyebrow" style="--i:0"><span class="pulse" aria-hidden="true"></span>Open source · MIT · v1.1.0</p>
       <h1 style="--i:1">Any brand's video style, <span class="hot">measured.</span></h1>
       <p class="lede" style="--i:2">Point it at a handle, a site or a channel. It measures the brand's launch videos and writes the house style as a kit your agent can follow.</p>
       <div class="cta" style="--i:3">
         <span class="magnet"><a class="btn btn-ivory" href="#install">Install in Claude Code<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg></a></span>
-        <a class="btn btn-ghost" href="https://github.com/0xpratzyy/brandprint" rel="noopener">View on GitHub<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+        <a class="btn btn-ghost" href="https://github.com/0xpratzyy/brandprint" rel="noopener"><svg class="star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6l1.9 4 4.4.5-3.2 3 .9 4.3L8 11.3l-4 2.1.9-4.3-3.2-3 4.4-.5z"/></svg>Star on GitHub</a>
       </div>
-      <p class="fine" style="--i:4">Runs on your computer. No account, no API key.</p>
     </div>
 
-    <figure class="print glass spot" id="print" aria-label="The output of real Brandprint runs. Pick a brand to see its films, colours and numbers.">
-      <header class="print-head">
-        <div class="brands" role="tablist" aria-label="Example brand" data-brands></div>
-        <span class="tag">real runs</span>
-      </header>
-      <p class="cmdline" aria-hidden="true"><span class="prompt">›</span><span id="typed"></span><span class="caret"></span></p>
-      <div class="bars" id="hero-bars" role="img" aria-label="Each row is one film: its colours through time, split at every cut."></div>
-      <p class="insight" id="hero-insight"></p>
-      <div class="swatches" id="hero-swatches" role="group" aria-label="Measured palette. Select a colour to copy its hex."></div>
-      <dl class="spec" id="hero-spec"></dl>
+    <!-- what a kit is for: films made in a brand's style -->
+    <figure class="filmbox is-paused" id="stage" style="--i:4">
+      <div class="screen">
+      <video class="film" id="film" muted playsinline preload="metadata" poster="/films/phantom.jpg" src="/films/phantom.mp4" aria-label="A film made in a brand's house style"></video>
+      <div class="stage-top">
+        <div class="brands films" role="tablist" aria-label="Film" id="film-tabs">
+          <button type="button" role="tab" aria-selected="true" data-film="0">@phantom</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-film="1">@elevenlabs</button>
+        </div>
+        <span class="tag" id="film-kind">fan film</span>
+      </div>
+      <button type="button" class="stage-play" id="film-play" aria-label="Play the film">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8a.8.8 0 0 0-1.2.7z"/></svg>
+      </button>
+      </div>
+      <figcaption class="stage-cap">
+        <div>
+          <b id="film-title">All treats. No tricks.</b>
+          <span id="film-note">In Phantom's house style, about its real scam detection.</span>
+        </div>
+        <button type="button" class="stage-sound" id="film-sound" aria-pressed="false">
+          <svg class="ico s-off" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6.2h2.2L8 3.4v9.2L4.7 9.8H2.5zM11 6.3l3 3.4M14 6.3l-3 3.4"/></svg>
+          <svg class="ico s-on" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6.2h2.2L8 3.4v9.2L4.7 9.8H2.5zM10.6 5.6a3.4 3.4 0 0 1 0 4.8M12.4 3.8a6 6 0 0 1 0 8.4"/></svg>
+          <span id="film-sound-label">Sound on</span>
+        </button>
+      </figcaption>
     </figure>
+    <p class="stage-legal">This is what a kit is for: a new film that looks, moves and sounds like the brand. Fan and concept films made with Refs, not affiliated with or endorsed by Phantom or ElevenLabs.</p>
   </div>
 </section>
 

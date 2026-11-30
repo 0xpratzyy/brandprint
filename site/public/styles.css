@@ -736,6 +736,68 @@ code.inline { font-size: .88em; color: var(--ink-2); background: var(--raised); 
 /* ── the short page: six sections, the pipeline plays itself, the kit panels are mostly picture ── */
 :root { --sec: clamp(72px, 9vw, 132px); }
 
+/* hero, in the shape of lunel.dev's: a bright field of colour, a short headline, then one big film. The colours
+   are the playing film's own (--s1..3, set by the script from its frames). */
+@property --s1 { syntax: "<color>"; inherits: true; initial-value: #A89EEC; }
+@property --s2 { syntax: "<color>"; inherits: true; initial-value: #382D64; }
+@property --s3 { syntax: "<color>"; inherits: true; initial-value: #CC5A3D; }
+:root { transition: --accent .9s var(--ease), --accent-raw .9s var(--ease), --m1 1.3s var(--ease), --m2 1.3s var(--ease), --m3 1.3s var(--ease), --s1 1.6s var(--ease), --s2 1.6s var(--ease), --s3 1.6s var(--ease); }
+.hero3 { display: block; min-height: 0; padding: clamp(118px, 12.5vw, 156px) 0 0; }
+.hero3 .hero-art::after { content: none; }
+.sky { position: absolute; inset: 0 0 auto 0; height: 92%;
+  background:
+    radial-gradient(70% 80% at 8% 0%, color-mix(in oklab, var(--s1) 86%, #0C0C0D) 0, transparent 70%),
+    radial-gradient(60% 80% at 62% 6%, color-mix(in oklab, var(--s2) 92%, #0C0C0D) 0, transparent 74%),
+    radial-gradient(52% 70% at 100% 34%, color-mix(in oklab, var(--s3) 80%, #0C0C0D) 0, transparent 72%),
+    linear-gradient(180deg, color-mix(in oklab, var(--s2) 60%, #0C0C0D), var(--canvas) 96%);
+  -webkit-mask-image: linear-gradient(180deg, #000 48%, transparent); mask-image: linear-gradient(180deg, #000 48%, transparent); }
+/* over that colour: one generated backdrop per film, cross-faded when the film changes */
+.sky i { position: absolute; inset: 0; background-size: cover; background-position: 50% 0; background-repeat: no-repeat; opacity: 0; transition: opacity 1.6s var(--ease); }
+.sky .sky-a { background-image: url("/bg/phantom.jpg"); }
+.sky .sky-b { background-image: url("/bg/eleven.jpg"); }
+.sky[data-film="0"] .sky-a, .sky[data-film="1"] .sky-b { opacity: 1; }
+.hero3 .hero-copy { max-width: 780px; }
+.hero3 h1 { font-size: clamp(34px, 4.7vw, 60px); line-height: 1.02; }
+.hero3 h1 .hot { color: #fff; opacity: .72; }
+.hero3 .lede { margin-top: 18px; max-width: 54ch; color: var(--ink); }
+.hero3 .cta { margin-top: 28px; }
+.hero3 .eyebrow { margin-bottom: 22px; background: rgba(12, 12, 13, .34); }
+.hero3 .pulse { background: #fff; }
+.star { width: 15px; height: 15px; fill: currentColor; flex: none; }
+.btn-ghost .star { color: #FFD166; }
+.gh { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; margin-right: 4px; border-radius: var(--r-pill); font-size: 14px; font-weight: 600; color: var(--ink); background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); transition: background-color .2s, transform .2s var(--ease); }
+.gh:hover { background: rgba(255, 255, 255, .15); }
+.gh:active { transform: scale(.97); }
+.gh .star { color: #FFD166; }
+.nav { width: min(calc(100% - 24px), calc(var(--max) - 2 * var(--gutter) + 26px)); }
+
+/* the film: the picture is left clean, its caption and the sound switch sit under it */
+.filmbox { margin: clamp(34px, 4.4vw, 58px) 0 0; animation: rise 1s var(--ease) both; animation-delay: .34s; }
+.screen { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-panel); overflow: hidden; background: #0B0B0C; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 70px 120px -60px #000; }
+.screen .film { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
+.stage-top { position: absolute; left: 16px; right: 16px; top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
+.stage-top > * { pointer-events: auto; }
+.films { background: rgba(12, 12, 13, .62); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+.films button { padding: 0 14px; color: var(--ink-2); }
+.stage-top .tag { background: rgba(12, 12, 13, .62); color: var(--ink); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); padding: 7px 12px; }
+.stage-play { position: absolute; left: 50%; top: 50%; width: 88px; height: 88px; margin: -44px 0 0 -44px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(12, 12, 13, .5); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; transform: scale(.86); pointer-events: none; transition: opacity .3s var(--ease), transform .4s var(--ease); }
+.stage-play svg { width: 34px; height: 34px; fill: currentColor; margin-left: 3px; }
+.filmbox.is-paused .stage-play { opacity: 1; transform: none; pointer-events: auto; }
+.stage-play:hover { background: rgba(12, 12, 13, .7); }
+.stage-play:active { transform: scale(.95); }
+.stage-cap { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 18px 4px 0; }
+.stage-cap b { font-size: 18px; font-weight: 600; letter-spacing: -.015em; margin-right: 12px; }
+.stage-cap span { font-size: 15px; color: var(--muted); }
+.stage-sound { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 13px; border-radius: var(--r-pill); font-size: 14px; font-weight: 600; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); transition: background-color .2s, color .2s, transform .2s var(--ease); }
+.stage-sound span { color: inherit; font-size: 14px; }
+.stage-sound:hover { background: rgba(255, 255, 255, .08); }
+.stage-sound:active { transform: scale(.96); }
+.stage-sound .s-on { display: none; }
+.filmbox.has-sound .stage-sound { background: var(--ink); color: var(--on-ivory); box-shadow: inset 0 1px 0 #fff; }
+.filmbox.has-sound .s-on { display: block; }
+.filmbox.has-sound .s-off { display: none; }
+.stage-legal { margin: 12px 4px 0; font-size: 13.5px; line-height: 1.55; color: var(--faint); max-width: 96ch; }
+
 /* how it works: four stages beside the rig; the selected stage is a filled row, never an underline */
 .how2 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
 .steps4 { margin-top: 32px; display: grid; gap: 6px; }
@@ -802,4 +864,20 @@ code.inline { font-size: .88em; color: var(--ink-2); background: var(--raised); 
   .step .num { font-size: 11px; }
   .pstats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
   .summary { max-width: none; }
+}
+
+@media (max-width: 720px) {
+  .gh { display: none; }
+  .hero3 { padding-top: 104px; }
+  .filmbox { margin-top: 28px; }
+  .screen { border-radius: 18px; }
+  .stage-top { left: 10px; right: 10px; top: 10px; }
+  .stage-top .tag { display: none; }
+  .films button { height: 30px; padding: 0 10px; font-size: 11.5px; }
+  .stage-cap { padding-top: 14px; }
+  .stage-cap b { display: block; font-size: 16px; margin: 0 0 2px; }
+  .stage-cap span { font-size: 14px; }
+  .stage-play { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+  .stage-play svg { width: 24px; height: 24px; }
+  .stage-legal { font-size: 13px; }
 }

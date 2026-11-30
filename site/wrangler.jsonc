@@ -1,11 +1,15 @@
 {
   // The Brandprint site: static files on Cloudflare Workers, served at brandprint.refs.video.
+  // worker.js runs only for /films/* (it adds byte ranges so Safari can play the videos).
   "name": "brandprint-site",
+  "main": "worker.js",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/films/*"]
   },
   "routes": [{ "pattern": "brandprint.refs.video", "custom_domain": true }]
 }
