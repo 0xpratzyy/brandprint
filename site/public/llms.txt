@@ -1,0 +1,25 @@
+# Brandprint
+
+> Brandprint is a free, open-source skill for Claude Code (MIT). Point it at a brand's X handle, website, any channel (YouTube, TikTok, Instagram, Vimeo, LinkedIn) or just its name. It finds the brand's own launch videos, measures them, and writes the brand's video house style as a kit (kit.md and kit.json) that people and agents can follow to make a new film that looks, moves and sounds like the brand. It runs on your computer, with no account, no API key and no login.
+
+## How it works
+
+1. Find: the brand's website first (embedded players, video files, background loops), then the uploads on its official channels, then at least eight web searches. It keeps only URLs it actually saw.
+2. Verify: yt-dlp reads each video's title, date, length and views without downloading. Livestreams, talks and anything over five minutes are dropped. The most viewed stay (eight by default).
+3. Measure: dissect takes each film apart (every cut, pace, loudness, voice, music, frame sheets). Two helpers add the real colours from the frames and the height of on-screen text in pixels.
+4. Write: the kit is written across films. A rule goes in only when it recurs, and the kit says in how many films. A font, hex or number it did not see or measure is never invented.
+
+## Install (Claude Code)
+
+    /plugin marketplace add 0xpratzyy/brandprint
+    /plugin install brandprint@brandprint
+    /plugin marketplace add 0xpratzyy/dissect
+    /plugin install dissect@dissect
+
+It also needs uv, yt-dlp and ffmpeg (`brew install uv yt-dlp ffmpeg`). Then say: `brandprint @raycast`.
+
+## Links
+
+- [Source and README](https://github.com/0xpratzyy/brandprint)
+- [dissect, the measuring engine](https://github.com/0xpratzyy/dissect)
+- [Refs](https://refs.video): a library of 5,400+ launch videos taken apart shot by shot, with an MCP for Claude. Brandprint is made by Refs.
