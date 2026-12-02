@@ -146,7 +146,7 @@ code.inline { font-size: .88em; color: var(--ink-2); background: var(--raised); 
 .rbf a:hover .rbf-go { background: #fff; }
 .rbf a:focus-visible { outline: 2px solid #86E4F0; outline-offset: -3px; }
 @media (max-width: 760px) { .rbf-time, .rbf-long { display: none; } .rbf a { gap: 10px; font-size: 13px; } }
-@media (max-width: 420px) { .rbf-tag { display: none; } }
+@media (max-width: 360px) { .rbf-tag { display: none; } }
 /* the header floats; while the bar is on screen it sits under it (app.js keeps --rbf-off in step with the scroll) */
 .rbf-on .nav { top: calc(14px + var(--rbf-off, 40px)); }
 

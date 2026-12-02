@@ -89,7 +89,7 @@
     var a = t.closest("a[href]");
     if (a) {
       var href = a.getAttribute("href") || "";
-      var to = href.indexOf("github.com") > -1 ? "github" : href.indexOf("refs.video") > -1 ? (href.indexOf("brandprint-bf") > -1 ? "refs_offer" : "refs") : href === "#install" ? "install_anchor" : href.charAt(0) === "#" ? "anchor" : "other";
+      var to = href.indexOf("github.com") > -1 ? "github" : href.indexOf("refs.video") > -1 ? (href.indexOf("brandprint-refs50") > -1 ? "refs_offer" : "refs") : href === "#install" ? "install_anchor" : href.charAt(0) === "#" ? "anchor" : "other";
       track("link_clicked", { to: to, where: where(a), label: text(a), href: href.slice(0, 160) });
       return;
     }
