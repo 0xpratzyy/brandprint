@@ -30,4 +30,4 @@ Then say: `brandprint @raycast`.
 
 - [Source and README](https://github.com/0xpratzyy/brandprint)
 - [dissect, the measuring engine](https://github.com/0xpratzyy/dissect)
-- [Refs](https://refs.video): a library of 5,400+ launch videos taken apart shot by shot, with an MCP for Claude. Brandprint is made by Refs.
+- [Refs](https://refs.video): a library of 12,000+ films (launch videos, demos, explainers and UGC ads) taken apart shot by shot, with an MCP for Claude. Brandprint is made by Refs.
